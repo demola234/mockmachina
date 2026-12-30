@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/release"
-	"github.com/demola234/tiny-tools/mock_machina/internal/update"
+	"github.com/demola234/mockmachina/internal/release"
+	"github.com/demola234/mockmachina/internal/update"
 )
 
 func TestNewer(t *testing.T) {
@@ -94,10 +94,10 @@ func serve(t *testing.T, target release.Target, bin []byte, corrupt bool) update
 	name := target.Archive("v0.2.0")
 	mux := http.NewServeMux()
 	mux.HandleFunc("/releases", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`[{"tag_name":"rodinia/v9.0.0","draft":false},{"tag_name":"mock_machina/v0.3.0","draft":true},{"tag_name":"mock_machina/v0.2.0","draft":false},{"tag_name":"mock_machina/v0.1.1","draft":false}]`))
+		_, _ = w.Write([]byte(`[{"tag_name":"rodinia/v9.0.0","draft":false},{"tag_name":"v0.3.0","draft":true},{"tag_name":"v0.2.0","draft":false},{"tag_name":"v0.1.1","draft":false}]`))
 	})
-	mux.HandleFunc("/download/mock_machina/v0.2.0/"+name, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(data) })
-	mux.HandleFunc("/download/mock_machina/v0.2.0/checksums.txt", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("/download/v0.2.0/"+name, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(data) })
+	mux.HandleFunc("/download/v0.2.0/checksums.txt", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte("0000  other.tar.gz\n" + hex.EncodeToString(sum[:]) + "  " + name + "\n"))
 	})
 	srv := httptest.NewServer(mux)

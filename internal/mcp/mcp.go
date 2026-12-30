@@ -6,8 +6,8 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 type Options struct {

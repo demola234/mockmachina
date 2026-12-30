@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
+	"github.com/demola234/mockmachina/internal/server"
 )
 
 // metrics counts requests for GET /__mockmachina/metrics, in Prometheus's

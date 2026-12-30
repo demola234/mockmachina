@@ -4,7 +4,7 @@ import (
 	"runtime/debug"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/buildinfo"
+	"github.com/demola234/mockmachina/internal/buildinfo"
 )
 
 func TestFromBuildInfo(t *testing.T) {

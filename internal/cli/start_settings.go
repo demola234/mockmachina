@@ -6,8 +6,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/control"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/control"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // settings lists what the mock runs with for the dashboard's Settings view,

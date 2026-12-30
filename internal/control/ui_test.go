@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/control"
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/control"
+	"github.com/demola234/mockmachina/internal/server"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 const pageCSP = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"

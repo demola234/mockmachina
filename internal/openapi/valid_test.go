@@ -10,10 +10,10 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/openapi"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/openapi"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 func oasSchema(t *testing.T) *jsonschema.Schema {

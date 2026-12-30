@@ -14,8 +14,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/release"
-	"github.com/demola234/tiny-tools/mock_machina/internal/update"
+	"github.com/demola234/mockmachina/internal/release"
+	"github.com/demola234/mockmachina/internal/update"
 )
 
 func releaseServer(t *testing.T) update.Source {
@@ -32,10 +32,10 @@ func releaseServer(t *testing.T) update.Source {
 	name := target.Archive("v0.2.0")
 	mux := http.NewServeMux()
 	mux.HandleFunc("/releases", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`[{"tag_name":"mock_machina/v0.2.0"}]`))
+		_, _ = w.Write([]byte(`[{"tag_name":"v0.2.0"}]`))
 	})
-	mux.HandleFunc("/dl/mock_machina/v0.2.0/"+name, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(b.Bytes()) })
-	mux.HandleFunc("/dl/mock_machina/v0.2.0/checksums.txt", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("/dl/v0.2.0/"+name, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(b.Bytes()) })
+	mux.HandleFunc("/dl/v0.2.0/checksums.txt", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(hex.EncodeToString(sum[:]) + "  " + name + "\n"))
 	})
 	srv := httptest.NewServer(mux)
@@ -101,7 +101,7 @@ func TestUpdateCommand_ByInstallMethod(t *testing.T) {
 	}{
 		{update.Homebrew, []string{"brew", "upgrade", "mockmachina"}},
 		{update.Scoop, []string{"scoop", "update", "mockmachina"}},
-		{update.Go, []string{"go", "install", "github.com/demola234/tiny-tools/mock_machina/cmd/mockmachina@v0.2.0"}},
+		{update.Go, []string{"go", "install", "github.com/demola234/mockmachina/cmd/mockmachina@v0.2.0"}},
 		{update.Replace, nil},
 	}
 	for _, tt := range tests {

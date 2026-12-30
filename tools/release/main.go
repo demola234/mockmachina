@@ -9,7 +9,7 @@ import (
 	"os/signal"
 	"path/filepath"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/release"
+	"github.com/demola234/mockmachina/internal/release"
 )
 
 func main() {
@@ -37,7 +37,7 @@ func run(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	version := fs.String("version", "", "version to release, like v0.7.0")
 	out := fs.String("out", "dist", "folder for the archives and files")
-	repo := fs.String("repo", "demola234/tiny-tools", "GitHub repository the release lives in")
+	repo := fs.String("repo", "demola234/mockmachina", "GitHub repository the release lives in")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}

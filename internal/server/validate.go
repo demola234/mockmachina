@@ -9,8 +9,8 @@ import (
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/schema"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/schema"
 )
 
 type requestCheck struct {

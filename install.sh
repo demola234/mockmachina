@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo="${MOCKMACHINA_REPO:-demola234/tiny-tools}"
+repo="${MOCKMACHINA_REPO:-demola234/mockmachina}"
 api="${MOCKMACHINA_API:-https://api.github.com/repos/$repo/releases?per_page=100}"
 base="${MOCKMACHINA_DOWNLOAD_BASE:-https://github.com/$repo/releases/download}"
 version="${MOCKMACHINA_VERSION:-}"
@@ -27,7 +27,7 @@ esac
 command -v curl >/dev/null 2>&1 || fail "curl is needed"
 
 if [ -z "$version" ]; then
-  version="$(curl -fsSL "$api" | grep -o '"tag_name": *"mock_machina/v[^"]*"' | head -n 1 | sed 's/.*mock_machina\///; s/"$//')"
+  version="$(curl -fsSL "$api" | grep -o '"tag_name": *"v[0-9][^"]*"' | head -n 1 | sed 's/.*"\(v[^"]*\)"$/\1/')"
   [ -n "$version" ] || fail "couldn't find a release; set MOCKMACHINA_VERSION"
 fi
 
@@ -43,8 +43,8 @@ archive="mockmachina_${version#v}_${os}_${arch}.tar.gz"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-curl -fsSL "$base/mock_machina/$version/$archive" -o "$work/$archive" || fail "couldn't download $archive"
-curl -fsSL "$base/mock_machina/$version/checksums.txt" -o "$work/checksums.txt" || fail "couldn't download checksums.txt"
+curl -fsSL "$base/$version/$archive" -o "$work/$archive" || fail "couldn't download $archive"
+curl -fsSL "$base/$version/checksums.txt" -o "$work/checksums.txt" || fail "couldn't download checksums.txt"
 
 want="$(grep " $archive\$" "$work/checksums.txt" | cut -d ' ' -f 1)"
 if command -v sha256sum >/dev/null 2>&1; then

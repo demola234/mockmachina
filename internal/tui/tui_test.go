@@ -12,9 +12,9 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
-	"github.com/demola234/tiny-tools/mock_machina/internal/tui"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/tui"
 )
 
 func route(id, method, path, active string, states ...string) *model.Route {

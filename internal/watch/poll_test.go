@@ -11,8 +11,8 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/watch"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/watch"
 )
 
 const tick = 100 * time.Millisecond

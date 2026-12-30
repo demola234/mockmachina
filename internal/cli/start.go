@@ -21,13 +21,13 @@ import (
 	"github.com/spf13/cobra"
 	"google.golang.org/grpc"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/control"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/seed"
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
-	"github.com/demola234/tiny-tools/mock_machina/internal/watch"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/control"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/seed"
+	"github.com/demola234/mockmachina/internal/server"
+	"github.com/demola234/mockmachina/internal/watch"
 )
 
 const controlTokenEnv = "MOCKMACHINA_CONTROL_TOKEN" //nolint:gosec // the name of an environment variable, not a credential

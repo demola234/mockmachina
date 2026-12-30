@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/suggest"
+	"github.com/demola234/mockmachina/internal/suggest"
 )
 
 func NewRootCmd() *cobra.Command {

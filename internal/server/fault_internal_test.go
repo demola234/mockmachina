@@ -3,8 +3,8 @@ package server
 import (
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/seed"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/seed"
 )
 
 func TestFaultRate(t *testing.T) {

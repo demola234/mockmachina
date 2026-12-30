@@ -9,9 +9,9 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/diff"
-	"github.com/demola234/tiny-tools/mock_machina/internal/live"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/diff"
+	"github.com/demola234/mockmachina/internal/live"
 )
 
 type diffIn struct {

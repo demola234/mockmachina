@@ -8,9 +8,9 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/openapi"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/openapi"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 const specV1 = `openapi: 3.1.0

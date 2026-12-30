@@ -3,8 +3,8 @@ package control
 import (
 	"net/http"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/docs"
-	"github.com/demola234/tiny-tools/mock_machina/internal/openapi"
+	"github.com/demola234/mockmachina/internal/docs"
+	"github.com/demola234/mockmachina/internal/openapi"
 )
 
 // mountDocs serves Swagger UI and the OpenAPI file for the project in

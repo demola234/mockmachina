@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"sync"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/seed"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/seed"
 )
 
 const crudParam = "crud_id"

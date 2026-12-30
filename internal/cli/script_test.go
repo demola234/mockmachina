@@ -8,7 +8,7 @@ import (
 
 	"github.com/rogpeppe/go-internal/testscript"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/cli"
+	"github.com/demola234/mockmachina/internal/cli"
 )
 
 func TestMain(m *testing.M) {

@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/openapi"
+	"github.com/demola234/mockmachina/internal/openapi"
 )
 
 func TestImport_Swagger2(t *testing.T) {

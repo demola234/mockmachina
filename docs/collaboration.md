@@ -54,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: demola234/tiny-tools/mock_machina@mock_machina/v0.3.0
+      - uses: demola234/mockmachina@v0.3.0
         with:
           dir: .mockmachina
 ```
@@ -92,7 +92,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version: stable }
-      - run: go install github.com/demola234/tiny-tools/mock_machina/cmd/mockmachina@latest
+      - run: go install github.com/demola234/mockmachina/cmd/mockmachina@latest
       - run: mockmachina diff --live https://staging.example.com --header "Authorization: Bearer ${{ secrets.STAGING_TOKEN }}" --fail-on breaking
 ```
 

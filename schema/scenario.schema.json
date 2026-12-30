@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/demola234/tiny-tools/main/mock_machina/schema/scenario.schema.json",
+  "$id": "https://raw.githubusercontent.com/demola234/mockmachina/main/schema/scenario.schema.json",
   "title": "MockMachina scenario",
   "description": "A scenario in .mockmachina/scenarios/<name>.yaml: a named situation across many routes. Applying it pins each route to its state; X-Mock-Scenario: <name> applies it to one request.",
   "type": "object",

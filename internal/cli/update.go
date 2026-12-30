@@ -17,15 +17,15 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/release"
-	"github.com/demola234/tiny-tools/mock_machina/internal/update"
+	"github.com/demola234/mockmachina/internal/release"
+	"github.com/demola234/mockmachina/internal/update"
 )
 
 const (
-	releasesAPI    = "https://api.github.com/repos/demola234/tiny-tools/releases?per_page=100"
-	releasesBase   = "https://github.com/demola234/tiny-tools/releases/download"
+	releasesAPI    = "https://api.github.com/repos/demola234/mockmachina/releases?per_page=100"
+	releasesBase   = "https://github.com/demola234/mockmachina/releases/download"
 	connectTimeout = 30 * time.Second
-	installPackage = "github.com/demola234/tiny-tools/mock_machina/cmd/mockmachina"
+	installPackage = "github.com/demola234/mockmachina/cmd/mockmachina"
 )
 
 type updateOptions struct {

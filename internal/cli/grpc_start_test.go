@@ -10,7 +10,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/protos"
+	"github.com/demola234/mockmachina/internal/protos"
 )
 
 const startProto = `syntax = "proto3";

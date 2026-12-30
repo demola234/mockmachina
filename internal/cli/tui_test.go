@@ -14,8 +14,8 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/cli"
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
+	"github.com/demola234/mockmachina/internal/cli"
+	"github.com/demola234/mockmachina/internal/clock"
 )
 
 type lockedBuffer struct {

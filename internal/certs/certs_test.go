@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/certs"
+	"github.com/demola234/mockmachina/internal/certs"
 )
 
 var now = time.Date(2026, 10, 8, 12, 0, 0, 0, time.UTC)

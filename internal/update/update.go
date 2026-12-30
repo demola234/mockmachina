@@ -23,12 +23,11 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/release"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/release"
 )
 
 const (
-	tagPrefix   = "mock_machina/"
 	maxDownload = 256 << 20
 	defaultIdle = 30 * time.Second
 )
@@ -168,8 +167,8 @@ func (s Source) Latest(ctx context.Context) (string, error) {
 		return "", fmt.Errorf("reading the release list: %w", err)
 	}
 	for _, r := range releases {
-		if v, ok := strings.CutPrefix(r.Tag, tagPrefix); ok && !r.Draft {
-			return v, nil
+		if version.MatchString(r.Tag) && !r.Draft {
+			return r.Tag, nil
 		}
 	}
 	return "", errors.New("no MockMachina release found")
@@ -177,7 +176,7 @@ func (s Source) Latest(ctx context.Context) (string, error) {
 
 func (s Source) Replace(ctx context.Context, v string, t release.Target, exe string) error {
 	name := t.Archive(v)
-	base := s.Download + "/" + tagPrefix + v + "/"
+	base := s.Download + "/" + v + "/"
 	data, err := s.fetch(ctx, base+name, s.Progress)
 	if err != nil {
 		return err

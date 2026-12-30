@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/mcp"
+	"github.com/demola234/mockmachina/internal/mcp"
 )
 
 func gitIn(t *testing.T, dir string, args ...string) {

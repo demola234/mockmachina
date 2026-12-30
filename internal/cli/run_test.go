@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/buildinfo"
-	"github.com/demola234/tiny-tools/mock_machina/internal/cli"
+	"github.com/demola234/mockmachina/internal/buildinfo"
+	"github.com/demola234/mockmachina/internal/cli"
 )
 
 var testInfo = buildinfo.Info{Version: "v0.0.0-test", Commit: "abcdef123456"}

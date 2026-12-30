@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 var schemaRef = regexp.MustCompile(`"\$ref":"([^"\\]+)"`)

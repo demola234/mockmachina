@@ -5,8 +5,8 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/diff"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/diff"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 func named(name, js string) *model.Schema { return &model.Schema{Name: name, JSON: []byte(js)} }

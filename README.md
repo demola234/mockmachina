@@ -30,8 +30,8 @@ mockmachina lint                                    # check every file without s
 Requires Go 1.26 or newer.
 
 ```sh
-git clone https://github.com/demola234/tiny-tools.git
-cd tiny-tools/mock_machina
+git clone https://github.com/demola234/mockmachina.git
+cd mockmachina
 go build -o bin/ ./cmd/mockmachina
 ```
 

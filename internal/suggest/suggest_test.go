@@ -3,7 +3,7 @@ package suggest_test
 import (
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/suggest"
+	"github.com/demola234/mockmachina/internal/suggest"
 )
 
 func TestDistance(t *testing.T) {

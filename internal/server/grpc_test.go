@@ -15,11 +15,11 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/protos"
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/protos"
+	"github.com/demola234/mockmachina/internal/server"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 const grpcProto = `syntax = "proto3";

@@ -13,8 +13,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/certs"
-	"github.com/demola234/tiny-tools/mock_machina/internal/cli"
+	"github.com/demola234/mockmachina/internal/certs"
+	"github.com/demola234/mockmachina/internal/cli"
 )
 
 var httpsURL = regexp.MustCompile(`https://\S+`)

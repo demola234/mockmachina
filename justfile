@@ -40,7 +40,7 @@ lint:
     go mod tidy -diff
     go vet ./...
     golangci-lint run
-    cd .. && go run {{actionlint}} .github/workflows/mock_machina.yml
+    go run {{actionlint}}
 
 # vulnerability scan
 vuln:

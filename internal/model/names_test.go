@@ -3,7 +3,7 @@ package model_test
 import (
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 func checkNames(t *testing.T, name string, fn func(string) bool, valid, invalid []string) {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/seed"
+	"github.com/demola234/mockmachina/internal/seed"
 )
 
 func first(s seed.Source, parts ...string) [3]uint64 {

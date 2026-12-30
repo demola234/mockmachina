@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
+	"github.com/demola234/mockmachina/internal/clock"
 )
 
 type Poller struct {

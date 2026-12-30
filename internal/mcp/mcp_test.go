@@ -10,8 +10,8 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/mcp"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/mcp"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 const usersYAML = `owners: { backend: [ademola] }

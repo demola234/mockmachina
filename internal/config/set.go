@@ -3,8 +3,8 @@ package config
 import (
 	"go.yaml.in/yaml/v3"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/tmpl"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/tmpl"
 )
 
 func (l *loader) set(file string, v *yaml.Node) []model.Assignment {

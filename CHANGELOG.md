@@ -2,6 +2,12 @@
 
 All notable changes to MockMachina are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Release tags are `mock_machina/vX.Y.Z`.
 
+## [Unreleased]
+
+### Changed
+
+- MockMachina has its own repository, `demola234/mockmachina` (ADR 008). The module path is `github.com/demola234/mockmachina`, releases are tagged `vX.Y.Z`, and the install script, `mockmachina update`, the Homebrew formula and the Scoop manifest all look there. Earlier releases stay in `demola234/tiny-tools`.
+
 ## [0.3.0] - 2026-12-24
 
 The dashboard catches up with the plan for it: coverage you can work through, scenarios you can save, items you can add, and API docs, with a look to match: icons, motion, a phone layout and a Settings view. The mock can now be hosted where others reach it, with outbound and inbound limits, reverse-proxy support, a hosted mode, health checks, JSON logs and metrics. This release also fixes security issues in 0.2.0; upgrade if a reverse proxy sits in front of your mock.
