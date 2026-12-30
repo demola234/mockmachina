@@ -3,7 +3,7 @@ package config_test
 import (
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
+	"github.com/demola234/mockmachina/internal/config"
 )
 
 func TestProblem_String(t *testing.T) {

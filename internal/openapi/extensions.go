@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 var routeID = regexp.MustCompile(`^([a-z0-9][a-z0-9-]*)\.([a-z0-9][a-z0-9-]*)$`)

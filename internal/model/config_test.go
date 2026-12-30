@@ -3,7 +3,7 @@ package model_test
 import (
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 func TestDefaultConfig(t *testing.T) {

@@ -18,7 +18,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // Editing changes one key at a time (P10-1): only the lines of the key being

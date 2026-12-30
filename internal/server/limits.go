@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
+	"github.com/demola234/mockmachina/internal/clock"
 )
 
 // Limits keeps one client from exhausting a mock that others can reach.

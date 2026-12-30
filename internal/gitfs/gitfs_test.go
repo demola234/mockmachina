@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/gitfs"
+	"github.com/demola234/mockmachina/internal/gitfs"
 )
 
 func git(t *testing.T, dir string, args ...string) {

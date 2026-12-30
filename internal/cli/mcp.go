@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/mcp"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/mcp"
 )
 
 const tokenEnv = "MOCKMACHINA_MCP_TOKEN" //nolint:gosec // the name of an environment variable, not a credential

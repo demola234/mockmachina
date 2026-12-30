@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 func TestEditRoute_Behaviors(t *testing.T) {

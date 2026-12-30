@@ -9,10 +9,10 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/buildinfo"
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/tui"
+	"github.com/demola234/mockmachina/internal/buildinfo"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/tui"
 )
 
 func welcomeSession() *session {

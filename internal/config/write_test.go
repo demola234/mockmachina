@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
+	"github.com/demola234/mockmachina/internal/config"
 )
 
 const usersFile = `# Users, newest first.

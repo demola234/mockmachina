@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // Setting is one line of the Settings view: what the mock runs with, and

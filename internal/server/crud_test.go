@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/seed"
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/seed"
+	"github.com/demola234/mockmachina/internal/server"
 )
 
 const cartData = `[{"id":"i_1","name":"Tea","qty":1},{"id":"i_2","name":"Milk","qty":2}]`

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // Editing the Phase 10b behaviors from JSON and from the dashboard's forms.

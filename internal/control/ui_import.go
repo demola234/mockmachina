@@ -7,8 +7,8 @@ import (
 	"path"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/importer"
-	"github.com/demola234/tiny-tools/mock_machina/internal/openapi"
+	"github.com/demola234/mockmachina/internal/importer"
+	"github.com/demola234/mockmachina/internal/openapi"
 )
 
 // Import and export (Phase 10a, step 8). Import shares internal/importer with

@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // Pagination (P10b-1, P10b-2): pages are cut from the JSON array a state

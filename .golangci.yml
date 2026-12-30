@@ -143,4 +143,4 @@ formatters:
   enable: [gofumpt, goimports]
   settings:
     goimports:
-      local-prefixes: [github.com/demola234/tiny-tools/mock_machina]
+      local-prefixes: [github.com/demola234/mockmachina]

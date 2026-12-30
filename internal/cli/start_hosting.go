@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/control"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/control"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/server"
 )
 
 // Defaults for the inbound limits (H-3).

@@ -5,7 +5,7 @@ From nothing to an app talking to a mock API in about two minutes.
 ## Install
 
 ```sh
-brew install demola234/tap/mockmachina    # or: go install github.com/demola234/tiny-tools/mock_machina/cmd/mockmachina@latest
+brew install demola234/tap/mockmachina    # or: go install github.com/demola234/mockmachina/cmd/mockmachina@latest
 mockmachina --version
 ```
 

@@ -13,9 +13,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/gitfs"
-	"github.com/demola234/tiny-tools/mock_machina/internal/suggest"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/gitfs"
+	"github.com/demola234/mockmachina/internal/suggest"
 )
 
 var lintFormats = []string{"text", "json", "github"}

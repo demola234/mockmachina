@@ -5,8 +5,8 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/buildinfo"
-	"github.com/demola234/tiny-tools/mock_machina/internal/cli"
+	"github.com/demola234/mockmachina/internal/buildinfo"
+	"github.com/demola234/mockmachina/internal/cli"
 )
 
 func main() {

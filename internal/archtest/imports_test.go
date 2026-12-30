@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
-const module = "github.com/demola234/tiny-tools/mock_machina/"
+const module = "github.com/demola234/mockmachina/"
 
 var allowed = map[string][]string{
 	"cmd/mockmachina":    {"internal/buildinfo", "internal/cli"},

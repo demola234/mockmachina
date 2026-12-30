@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 const maxDepth = 6

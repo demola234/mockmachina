@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/suggest"
+	"github.com/demola234/mockmachina/internal/suggest"
 )
 
 var mcpClients = []string{"claude-code", "claude-desktop", "cursor", "vscode"}

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/gitfs"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/gitfs"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 func LoadAt(ctx context.Context, dir, ref string) (*model.Project, error) {

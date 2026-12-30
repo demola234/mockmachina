@@ -655,7 +655,7 @@ Changing `host` or `ports` while the server runs prints a reminder to restart; e
 Add this line at the top of a routes file to get autocomplete and checking as you type in VS Code (with the YAML extension) or JetBrains IDEs:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/tiny-tools/main/mock_machina/schema/route.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/mockmachina/main/schema/route.schema.json
 ```
 
 For `config.yaml`, use `config.schema.json` in the same place, and for a scenario file, `scenario.schema.json`.

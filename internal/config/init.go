@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 var ErrProjectExists = errors.New("project already exists")
@@ -18,7 +18,7 @@ type InitOptions struct {
 	Force     bool
 }
 
-const schemaBase = "https://raw.githubusercontent.com/demola234/tiny-tools/main/mock_machina/schema/"
+const schemaBase = "https://raw.githubusercontent.com/demola234/mockmachina/main/schema/"
 
 const exampleRoutes = `get:
   route: GET /health

@@ -6,7 +6,7 @@ import (
 	"net/netip"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
+	"github.com/demola234/mockmachina/internal/server"
 )
 
 func TestForwarded(t *testing.T) {

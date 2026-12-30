@@ -22,10 +22,9 @@ import (
 const (
 	binary   = "mockmachina"
 	pkg      = "./cmd/mockmachina"
-	ldflag   = "github.com/demola234/tiny-tools/mock_machina/internal/buildinfo.version"
+	ldflag   = "github.com/demola234/mockmachina/internal/buildinfo.version"
 	summary  = "Mock HTTP APIs from contract files in your repository"
-	homepage = "https://github.com/demola234/tiny-tools/tree/main/mock_machina"
-	tagPath  = "mock_machina/"
+	homepage = "https://github.com/demola234/mockmachina"
 )
 
 type Target struct{ OS, Arch string }
@@ -180,7 +179,7 @@ func tarred(files []entry) ([]byte, error) {
 }
 
 func DownloadURL(repo, version, name string) string {
-	return "https://github.com/" + repo + "/releases/download/" + tagPath + version + "/" + name
+	return "https://github.com/" + repo + "/releases/download/" + version + "/" + name
 }
 
 func find(arts []Artifact, osName, arch string) Artifact {

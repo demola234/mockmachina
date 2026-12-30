@@ -11,10 +11,10 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
-	"github.com/demola234/tiny-tools/mock_machina/internal/suggest"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/server"
+	"github.com/demola234/mockmachina/internal/suggest"
 )
 
 const (

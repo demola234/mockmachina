@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"slices"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/match"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/match"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // maxBody is the most of a request body the mock ever reads, a backstop

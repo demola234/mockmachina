@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/release"
+	"github.com/demola234/mockmachina/internal/release"
 )
 
 func serveRelease(t *testing.T, corrupt bool) *httptest.Server {
@@ -27,9 +27,9 @@ func serveRelease(t *testing.T, corrupt bool) *httptest.Server {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/releases", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`[{"tag_name":"rodinia/v9.0.0"},{"tag_name":"mock_machina/v1.2.3"},{"tag_name":"mock_machina/v1.2.2"}]`))
+		_, _ = w.Write([]byte(`[{"tag_name":"rodinia/v9.0.0"},{"tag_name":"v1.2.3"},{"tag_name":"v1.2.2"}]`))
 	})
-	mux.Handle("/download/mock_machina/v1.2.3/", http.StripPrefix("/download/mock_machina/v1.2.3/", http.FileServer(http.Dir(dist))))
+	mux.Handle("/download/v1.2.3/", http.StripPrefix("/download/v1.2.3/", http.FileServer(http.Dir(dist))))
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv

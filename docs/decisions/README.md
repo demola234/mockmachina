@@ -9,8 +9,9 @@ Each file records one decision that is expensive to change: why it was needed, w
 | [003](003-yaml-library.md) | `go.yaml.in/yaml/v3`, moving to v4 when it is stable | Accepted |
 | [004](004-cli-stack.md) | Cobra with Fang, Fang confined to one function | Accepted |
 | [005](005-licence.md) | Apache-2.0 | Accepted |
-| [006](006-name-and-module.md) | MockMachina, inside the tiny-tools repository | Accepted |
+| [006](006-name-and-module.md) | MockMachina, inside the tiny-tools repository | Superseded in part by 008 |
 | [007](007-test-first.md) | All code is written test-first | Accepted |
+| [008](008-own-repository.md) | MockMachina moves to its own repository | Accepted |
 
 ## Writing a new ADR
 

@@ -7,13 +7,13 @@ ARG TARGETOS
 ARG TARGETARCH
 ARG VERSION=dev
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
-    -ldflags "-s -w -X github.com/demola234/tiny-tools/mock_machina/internal/buildinfo.version=${VERSION}" \
+    -ldflags "-s -w -X github.com/demola234/mockmachina/internal/buildinfo.version=${VERSION}" \
     -o /out/mockmachina ./cmd/mockmachina
 
 FROM gcr.io/distroless/static-debian12:nonroot
 LABEL org.opencontainers.image.title="MockMachina" \
       org.opencontainers.image.description="Mock HTTP APIs from contract files in your repository" \
-      org.opencontainers.image.source="https://github.com/demola234/tiny-tools" \
+      org.opencontainers.image.source="https://github.com/demola234/mockmachina" \
       org.opencontainers.image.licenses="Apache-2.0"
 COPY --from=build /out/mockmachina /usr/local/bin/mockmachina
 WORKDIR /mock

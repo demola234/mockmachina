@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/match"
-	"github.com/demola234/tiny-tools/mock_machina/internal/tmpl"
+	"github.com/demola234/mockmachina/internal/match"
+	"github.com/demola234/mockmachina/internal/tmpl"
 )
 
 func env(seed uint64) tmpl.Env {

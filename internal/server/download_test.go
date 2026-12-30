@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/seed"
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/seed"
+	"github.com/demola234/mockmachina/internal/server"
 )
 
 // sleepClock adds up the time it's asked to sleep, without sleeping.

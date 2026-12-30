@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/server"
+	"github.com/demola234/mockmachina/internal/server"
 )
 
 func say(s string) http.Handler {

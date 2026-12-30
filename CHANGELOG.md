@@ -23,6 +23,7 @@ The dashboard edits the contract, not only shows it, and the file format gains t
 
 ### Changed
 
+- MockMachina has its own repository, `demola234/mockmachina` (ADR 008). The module path is `github.com/demola234/mockmachina`, releases are tagged `vX.Y.Z`, and the install script, `mockmachina update`, the Homebrew formula and the Scoop manifest all look there. Earlier releases stay in `demola234/tiny-tools`.
 - `--max-body` no longer reads a request body of known length before the route sees it, so a state can set how fast it's read. Bodies over the limit, and bodies of unknown length, are refused or read as before, and every route still reads the whole body before answering.
 - CORS now exposes the paging, rate-limit and download headers to browser apps.
 

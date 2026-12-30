@@ -9,9 +9,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/docs"
-	"github.com/demola234/tiny-tools/mock_machina/internal/openapi"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/docs"
+	"github.com/demola234/mockmachina/internal/openapi"
 )
 
 const defaultDocsPort = 4000

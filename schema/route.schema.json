@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/demola234/tiny-tools/main/mock_machina/schema/route.schema.json",
+  "$id": "https://raw.githubusercontent.com/demola234/mockmachina/main/schema/route.schema.json",
   "title": "MockMachina routes",
   "description": "A file of routes in .mockmachina/routes/<resource>.yaml. Each top-level key is a route name; the route's id is <resource>.<name>, e.g. users.list.",
   "type": "object",

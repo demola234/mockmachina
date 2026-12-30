@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // Uploads (P10b-5): the request body is read after the state is picked, at

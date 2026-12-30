@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/tiny-tools/main/mock_machina/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/mockmachina/main/schema/scenario.schema.json
 title: Bad network day
 description: Slow lists, a checkout that drops, and live tracking that cuts out.
 states:

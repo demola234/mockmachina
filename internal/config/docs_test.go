@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 var (

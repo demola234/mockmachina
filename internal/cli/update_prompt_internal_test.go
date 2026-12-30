@@ -9,7 +9,7 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/update"
+	"github.com/demola234/mockmachina/internal/update"
 )
 
 func TestProgressBar(t *testing.T) {

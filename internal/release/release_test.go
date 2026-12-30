@@ -15,8 +15,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/release"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/release"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 func moduleDir(t *testing.T) string {
@@ -119,13 +119,13 @@ var fakeArtifacts = []release.Artifact{
 func TestFormula(t *testing.T) {
 	t.Parallel()
 
-	testkit.Golden(t, release.Formula("v1.2.3", "demola234/tiny-tools", fakeArtifacts), "release/mockmachina.rb")
+	testkit.Golden(t, release.Formula("v1.2.3", "demola234/mockmachina", fakeArtifacts), "release/mockmachina.rb")
 }
 
 func TestScoop(t *testing.T) {
 	t.Parallel()
 
-	testkit.Golden(t, release.Scoop("v1.2.3", "demola234/tiny-tools", fakeArtifacts), "release/mockmachina.json")
+	testkit.Golden(t, release.Scoop("v1.2.3", "demola234/mockmachina", fakeArtifacts), "release/mockmachina.json")
 }
 
 func TestNotes(t *testing.T) {

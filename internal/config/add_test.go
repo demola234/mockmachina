@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/config"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 func emptyProject(t *testing.T) string {
@@ -213,7 +213,7 @@ func TestAddRoute_WithStates(t *testing.T) {
 	if err != nil || added.ID != "users.get" || !added.CreatedFile {
 		t.Fatalf("AddRoute = %+v, %v", added, err)
 	}
-	want := "# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/tiny-tools/main/mock_machina/schema/route.schema.json\n" +
+	want := "# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/mockmachina/main/schema/route.schema.json\n" +
 		"get:\n  route: GET /users/{id}\n  summary: One user\n  status: draft\n  generated: true\n  states:\n" +
 		"    found:\n      body: {id: u_1, name: Ada}\n" +
 		"    not_found:\n      status: 404\n      body: {error: no such user}\n"

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/config"
+	"github.com/demola234/mockmachina/internal/config"
 )
 
 // New routes and new states (Phase 10a, step 4), through config.AddRoute and

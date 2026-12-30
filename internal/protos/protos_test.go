@@ -6,7 +6,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/protos"
+	"github.com/demola234/mockmachina/internal/protos"
 )
 
 const orders = `syntax = "proto3";

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/cli"
+	"github.com/demola234/mockmachina/internal/cli"
 )
 
 func TestExitCode(t *testing.T) {

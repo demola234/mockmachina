@@ -22,7 +22,7 @@ Test-only dependencies are allowed in `_test.go` files: `github.com/google/go-cm
 ## 2. Layout
 
 ```text
-mock_machina/
+mockmachina/
 ├── cmd/mockmachina/      main only: signals, build info, os.Exit
 ├── internal/<package>/   all code; nothing is importable from outside
 ├── internal/testkit/     helpers used only by tests
@@ -124,24 +124,24 @@ ADR 007 sets the rules (test-first, red before green). These are the conventions
 
 ## 12. Formatting and linting
 
-- **Formatting:** `gofumpt` (a stricter `gofmt`) and `goimports` with `github.com/demola234/tiny-tools/mock_machina` as the local import group. golangci-lint runs both as formatters; `just fmt` applies them.
+- **Formatting:** `gofumpt` (a stricter `gofmt`) and `goimports` with `github.com/demola234/mockmachina` as the local import group. golangci-lint runs both as formatters; `just fmt` applies them.
 - **The lint rules** are in `.golangci.yml`. Linting must be clean before review.
 
 ## 13. Commits, branches and pull requests
 
 - **Branches:** `mockmachina/p<phase>-<task>-<slug>`, for example `mockmachina/p0-05-model`.
-- **Commits:** Conventional Commits, with `mockmachina` as the scope so they read clearly in the tiny-tools history: `feat(mockmachina): load route files with line numbers`. Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`, `build`.
+- **Commits:** Conventional Commits, with `mockmachina` as the scope so changes to the CLI are easy to pick out: `feat(mockmachina): load route files with line numbers`. Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`, `build`.
 - **Each commit builds and passes tests.** A failing test and the code that makes it pass go in the same commit.
 - **One task per pull request,** small enough to review in one sitting. The description links the task in the phase spec and lists the tests added.
 - **Merging** needs green CI on all three OSes.
 
 ## 14. Versioning and releases
 
-- **Semantic Versioning.** Tags are `mock_machina/vX.Y.Z` (ADR 006).
+- **Semantic Versioning.** Tags are `vX.Y.Z` (ADR 008).
 - **The version shown to users** comes from `internal/buildinfo`. It reads Go's embedded build information (module version, commit, dirty flag), and release builds may override the version with `-ldflags "-X .../internal/buildinfo.version=vX.Y.Z"`.
 - **Breaking changes** need a changelog entry and, for the file format after the Phase 0 freeze, a new ADR and a migration. These include: the route file format, CLI flags, exit codes, JSON output, HTTP error bodies and the `X-Mock-*` headers.
 - **`CHANGELOG.md`** follows Keep a Changelog from v0.1.0.
-- **Releasing is a changelog edit.** Rename `## [Unreleased]` to `## [0.2.0] - 2026-11-01` (and start a new empty `## [Unreleased]` above it), then merge to `main`. The release workflow reads the newest version heading, tags `mock_machina/v0.2.0` if that tag doesn't exist, and publishes the release, the Homebrew formula, the Scoop manifest and the Docker image from that commit. Merges that don't add a version heading release nothing. Pushing a `mock_machina/v*` tag by hand still works. `go run ./tools/release latest` prints the version CI would tag.
+- **Releasing is a changelog edit.** Rename `## [Unreleased]` to `## [0.2.0] - 2026-11-01` (and start a new empty `## [Unreleased]` above it), then merge to `main`. The release workflow reads the newest version heading, tags `v0.2.0` if that tag doesn't exist, and publishes the release, the Homebrew formula, the Scoop manifest and the Docker image from that commit. Merges that don't add a version heading release nothing. Pushing a `mock_machina/v*` tag by hand still works. `go run ./tools/release latest` prints the version CI would tag.
 
 ## 15. Clean, simple code
 

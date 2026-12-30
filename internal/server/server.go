@@ -13,13 +13,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/clock"
-	"github.com/demola234/tiny-tools/mock_machina/internal/match"
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
-	"github.com/demola234/tiny-tools/mock_machina/internal/schema"
-	"github.com/demola234/tiny-tools/mock_machina/internal/seed"
-	"github.com/demola234/tiny-tools/mock_machina/internal/suggest"
-	"github.com/demola234/tiny-tools/mock_machina/internal/tmpl"
+	"github.com/demola234/mockmachina/internal/clock"
+	"github.com/demola234/mockmachina/internal/match"
+	"github.com/demola234/mockmachina/internal/model"
+	"github.com/demola234/mockmachina/internal/schema"
+	"github.com/demola234/mockmachina/internal/seed"
+	"github.com/demola234/mockmachina/internal/suggest"
+	"github.com/demola234/mockmachina/internal/tmpl"
 )
 
 const (

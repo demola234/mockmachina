@@ -13,7 +13,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/update"
+	"github.com/demola234/mockmachina/internal/update"
 )
 
 const (

@@ -10,7 +10,7 @@ import (
 
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/mcp"
+	"github.com/demola234/mockmachina/internal/mcp"
 )
 
 func toolNames(t *testing.T, cs *sdk.ClientSession) []string {

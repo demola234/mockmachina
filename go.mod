@@ -1,4 +1,4 @@
-module github.com/demola234/tiny-tools/mock_machina
+module github.com/demola234/mockmachina
 
 go 1.26.0
 

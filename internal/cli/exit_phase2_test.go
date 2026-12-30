@@ -11,8 +11,8 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/cli"
-	"github.com/demola234/tiny-tools/mock_machina/internal/testkit"
+	"github.com/demola234/mockmachina/internal/cli"
+	"github.com/demola234/mockmachina/internal/testkit"
 )
 
 func contractFiles(t *testing.T, dir string) map[string]string {

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/tiny-tools/main/mock_machina/schema/scenario.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/demola234/mockmachina/main/schema/scenario.schema.json
 title: 'Outage: the API is down'
 description: 'Lists still work; #details'
 states:

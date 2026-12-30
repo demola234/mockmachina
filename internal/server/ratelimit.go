@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/demola234/tiny-tools/mock_machina/internal/model"
+	"github.com/demola234/mockmachina/internal/model"
 )
 
 // Per-route rate limits (P10b-3): a fixed window per caller, counted on the

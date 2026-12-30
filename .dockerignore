@@ -5,3 +5,7 @@ dist/
 examples/
 testdata/
 **/*_test.go
+apps/
+packages/
+**/node_modules
+.turbo
