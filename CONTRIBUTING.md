@@ -16,6 +16,8 @@ just ci
 
 `just` with no arguments lists every recipe.
 
+The website (`apps/web/`) has its own toolchain: Node 20.9 or newer and pnpm. Run `pnpm install`, then `pnpm typecheck`, `pnpm lint` and `pnpm build` from the repo root, which is what the `web` workflow runs. See [apps/web/README.md](apps/web/README.md).
+
 ## How we write code
 
 Read [docs/engineering.md](docs/engineering.md) first. The short version:

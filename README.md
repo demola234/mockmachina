@@ -35,6 +35,24 @@ cd mockmachina
 go build -o bin/ ./cmd/mockmachina
 ```
 
+## Repository layout
+
+The Go module (the `mockmachina` CLI) sits at the root. The website lives beside it in a pnpm workspace run with Turborepo:
+
+| Path | What it is |
+| --- | --- |
+| `cmd/`, `internal/`, `schema/`, `testdata/` | the CLI |
+| `apps/web/` | the landing page (Next.js, TypeScript, exported as static files) |
+| `packages/tsconfig/` | shared TypeScript settings |
+
+To work on the website you need Node 20.9 or newer and pnpm (`npm install -g pnpm`, or `corepack enable` on Node 24 and older):
+
+```sh
+pnpm install
+pnpm dev        # http://localhost:3000
+pnpm build      # static site in apps/web/out/
+```
+
 ## Documentation
 
 - [Quickstart](docs/quickstart.md): from nothing to an app talking to a mock in two minutes
