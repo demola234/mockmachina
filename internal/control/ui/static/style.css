@@ -702,6 +702,12 @@ h1, h2, h3 { text-wrap: balance; }
 .facts dt, .facts dd { line-height: 1.6; }
 .coverage-summary { gap: 12px 20px; }
 
+/* The logo is the landing page's mark, no tile. */
+.logo, .sidebar .logo { width: 26px; height: 26px; background: none; color: inherit; border-radius: 0; }
+.logo img { display: block; width: 24px; height: auto; }
+.locked .logo { width: 44px; height: 40px; }
+.locked .logo img { width: 40px; }
+
 /* Motion. Everything that moves lives in this block, so people who ask for
    less motion get none; motion_test.go checks nothing escapes it (PL-2). */
 @media (prefers-reduced-motion: no-preference) {
