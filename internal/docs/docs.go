@@ -19,6 +19,7 @@ var page = template.Must(template.New("index").Parse(`<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{.}}</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cstyle%3Erect%7Bfill:%231d1c1a%7Dpath%7Bstroke:%23fbfaf8%7D%40media (prefers-color-scheme:dark)%7Brect%7Bfill:%23eceae5%7Dpath%7Bstroke:%231a1a19%7D%7D%3C/style%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22/%3E%3Cpath d=%22M2 12V4l3 4 3-4 3 4 3-4v8%22 transform=%22translate(4.8 4.8) scale(1.4)%22 fill=%22none%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="swagger-ui.css">
 </head>
 <body>
