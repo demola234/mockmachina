@@ -225,6 +225,9 @@ type recordingsPanel struct {
 	Backend    string
 	Hosted     bool
 	Recordings []recordingView
+	// OOB marks a panel sent after the Record button was pressed, which
+	// also carries the button's new state.
+	OOB bool
 }
 
 func (a *API) recordingsPanel() recordingsPanel {
@@ -241,7 +244,9 @@ func (a *API) recordingFromUI(w http.ResponseWriter, req *http.Request) {
 	} else {
 		toast(w, "Stopped recording.")
 	}
-	renderFragment(w, "recordings", a.recordingsPanel())
+	p := a.recordingsPanel()
+	p.OOB = true
+	renderFragment(w, "recordings", p)
 }
 
 func (a *API) recordingsFromUI(w http.ResponseWriter, _ *http.Request) {

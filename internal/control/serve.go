@@ -94,7 +94,9 @@ type serveBox struct {
 	Override string
 	// HasBackend is false when there's no real backend to send requests to.
 	HasBackend bool
-	Note       string
+	// Backend is true when requests go to the real backend now.
+	Backend bool
+	Note    string
 }
 
 func (a *API) serveBoxFor(r *model.Route) *serveBox {
@@ -102,7 +104,7 @@ func (a *API) serveBoxFor(r *model.Route) *serveBox {
 		return nil
 	}
 	v := a.serveOf(r)
-	b := &serveBox{Route: r.ID, Mode: cmp.Or(v.Override, v.Serve), File: v.Serve, Override: v.Override, HasBackend: a.backend() != ""}
+	b := &serveBox{Route: r.ID, Mode: cmp.Or(v.Override, v.Serve), File: v.Serve, Override: v.Override, HasBackend: a.backend() != "", Backend: v.Backend}
 	switch {
 	case !b.HasBackend:
 		b.Note = "Mocked. To send requests to a real backend, set proxy in config.yaml or start with --proxy."

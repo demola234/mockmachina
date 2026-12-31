@@ -49,18 +49,9 @@
 <header class="topbar">
 <button type="button" class="icon-button nav-open" id="nav-open" aria-label="Open navigation" aria-controls="nav-drawer" aria-haspopup="dialog">{{icon "menu"}}</button>
 <span class="crumb"><span class="crumb-project">{{.Name}}</span><span class="crumb-sep" aria-hidden="true">/</span>{{.Title}}</span>
-{{- if not .Hosted}}
-<details class="new-menu">
-<summary class="button primary">{{icon "plus"}}New</summary>
-<div class="new-menu-items" role="menu">
-<button type="button" role="menuitem" hx-get="{{.Base}}new/route" hx-target="#editor-body" hx-swap="innerHTML">{{icon "list"}}New route</button>
-<button type="button" role="menuitem" hx-get="{{.Base}}new/state" hx-target="#editor-body" hx-swap="innerHTML">{{icon "layers"}}New state</button>
-<button type="button" role="menuitem" hx-get="{{.Base}}import" hx-target="#editor-body" hx-swap="innerHTML">{{icon "book-open"}}Import a spec</button>
-</div>
-</details>
-{{- end}}
+
 <button type="button" class="search" id="palette-open" aria-keyshortcuts="Meta+K Control+K">{{icon "search"}}<span class="search-label">Search or jump to…</span><kbd>⌘K</kbd></button>
-<span class="pill host-pill"><code>{{.Host}}</code>{{with .GRPC}} · gRPC <code>{{.}}</code>{{end}}</span>
+<span class="pill host-pill"><span class="dot-live" aria-hidden="true"></span><code>{{.Host}}</code>{{with .GRPC}} · gRPC <code>{{.}}</code>{{end}}</span>
 <label class="pill network-pick">Network <select name="network" hx-post="{{.Base}}network" hx-trigger="change" hx-swap="none" aria-label="Network profile">
 {{- $n := .Network}}
 {{- range .Networks}}
@@ -68,12 +59,22 @@
 {{- end}}
 </select></label>
 {{- with .Proxy}}
-<span class="pill" title="Real backend: {{.}}">Backend <code>{{hostOf .}}</code></span>
+<span class="pill" title="Real backend: {{.}}"><span class="dot-backend" aria-hidden="true"></span>Real backend <code>{{hostOf .}}</code></span>
 {{- end}}
 {{- if .Hosted}}
 <span class="pill" title="Files come from a deployed commit; the dashboard doesn't change them">hosted</span>
 {{- end}}
 <span class="pill connection" id="connection" role="status">connecting</span>
+{{- if not .Hosted}}
+<details class="new-menu">
+<summary class="button">{{icon "plus"}}New</summary>
+<div class="new-menu-items" role="menu">
+<button type="button" role="menuitem" hx-get="{{.Base}}new/route" hx-target="#editor-body" hx-swap="innerHTML">{{icon "list"}}New route</button>
+<button type="button" role="menuitem" hx-get="{{.Base}}new/state" hx-target="#editor-body" hx-swap="innerHTML">{{icon "layers"}}New state</button>
+<button type="button" role="menuitem" hx-get="{{.Base}}import" hx-target="#editor-body" hx-swap="innerHTML">{{icon "book-open"}}Import a spec</button>
+</div>
+</details>
+{{- end}}
 </header>
 <main id="view">
 {{template "content" .}}

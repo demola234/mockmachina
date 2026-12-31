@@ -116,11 +116,11 @@ func TestRecording_TrafficPanel(t *testing.T) {
 	f, mock := recordingFixture(t)
 	hx := map[string]string{"HX-Request": "true", "Content-Type": "application/x-www-form-urlencoded"}
 	page := f.raw(t, "GET", "/__mockmachina/ui/traffic", "", nil).Body.String()
-	if !strings.Contains(page, "Record real responses") || !strings.Contains(page, "Nothing recorded yet.") {
+	if !strings.Contains(page, `id="record-toggle"`) || !strings.Contains(page, "Record real responses") || strings.Contains(page, "recordings-head") {
 		t.Fatalf("traffic page:\n%s", page)
 	}
 	rec := f.raw(t, "POST", "/__mockmachina/ui/recording", "on=1", hx)
-	if !strings.Contains(rec.Body.String(), "Stop recording") || !strings.Contains(rec.Header().Get("HX-Trigger"), "Personal data is swapped") {
+	if body := rec.Body.String(); !strings.Contains(body, "Stop recording") || !strings.Contains(body, `hx-swap-oob="true"`) || !strings.Contains(body, "Waiting for requests") || !strings.Contains(rec.Header().Get("HX-Trigger"), "Personal data is swapped") {
 		t.Fatalf("start = %s %q", rec.Body, rec.Header().Get("HX-Trigger"))
 	}
 	mock.ServeHTTP(httptest.NewRecorder(), httptest.NewRequestWithContext(t.Context(), "GET", "/users", nil))

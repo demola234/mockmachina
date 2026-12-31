@@ -313,12 +313,13 @@
 </ol>
 </details>{{else}}<p class="empty">No open sessions. Connect your app, or try <code>websocat</code> or <code>curl -N</code>; this list updates every 2 seconds.</p>{{end}}{{end}}
 
-{{define "recordings"}}{{if .Backend}}<section class="panel recordings"{{if .On}} hx-get="{{.Base}}recordings" hx-trigger="every 2s, recordingsChanged from:body" hx-target="#recordings" hx-swap="innerHTML"{{else}} hx-get="{{.Base}}recordings" hx-trigger="recordingsChanged from:body" hx-target="#recordings" hx-swap="innerHTML"{{end}}>
-<div class="split-heading">
-<h2 class="section">{{if .On}}<span class="rec-dot" aria-hidden="true"></span>Recording from{{else}}Real responses from{{end}} <code>{{.Backend}}</code></h2>
-<form hx-post="{{.Base}}recording" hx-target="#recordings" hx-swap="innerHTML"><input type="hidden" name="on" value="{{if .On}}0{{else}}1{{end}}"><button type="submit" class="button{{if not .On}} primary{{end}}">{{if .On}}{{icon "x"}}Stop recording{{else}}{{icon "circle-dot"}}Record real responses{{end}}</button></form>
-</div>
+{{define "record-toggle"}}{{if .Backend}}<form id="record-toggle" hx-post="{{.Base}}recording" hx-target="#recordings" hx-swap="innerHTML"{{if .OOB}} hx-swap-oob="true"{{end}}><input type="hidden" name="on" value="{{if .On}}0{{else}}1{{end}}"><button type="submit" class="button">{{if .On}}<span class="rec-dot" aria-hidden="true"></span>Stop recording{{else}}{{icon "circle-dot"}}Record real responses{{end}}</button></form>{{end}}{{end}}
+
+{{define "recordings"}}{{if .OOB}}{{template "record-toggle" .}}{{end}}{{if and .Backend (or .On .Recordings)}}<section class="panel recordings"{{if .On}} hx-get="{{.Base}}recordings" hx-trigger="every 2s, recordingsChanged from:body" hx-target="#recordings" hx-swap="innerHTML"{{else}} hx-get="{{.Base}}recordings" hx-trigger="recordingsChanged from:body" hx-target="#recordings" hx-swap="innerHTML"{{end}}>
+<div class="recordings-head">
+<h2>{{if .On}}<span class="rec-dot" aria-hidden="true"></span>Recording from{{else}}Recorded from{{end}} <code>{{.Backend}}</code></h2>
 <p class="meta">Answers from the real backend, kept until reset. Emails, phone numbers, card numbers, tokens and secret fields are swapped for fakes before anything is kept, and credential headers are dropped.</p>
+</div>
 {{- with .Recordings}}
 <ol class="recordings-list">
 {{- range .}}

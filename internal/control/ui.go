@@ -34,6 +34,14 @@ var funcs = template.FuncMap{
 		}
 		return template.HTML(`<svg class="icon" aria-hidden="true"><use href="#i-` + name + `"></use></svg>`) //nolint:gosec // the name is checked above and comes from our templates
 	},
+	// codeClass colors a status by its class, as the mockup does: c2 for
+	// 2xx, c3, c4 and c5, and cx for anything else (gRPC codes, faults).
+	"codeClass": func(code string) string {
+		if len(code) == 3 && code[0] >= '2' && code[0] <= '5' && code[1] >= '0' && code[1] <= '9' {
+			return "c" + code[:1]
+		}
+		return "cx"
+	},
 	// hostOf is a URL's host and port, for short labels; anything else is
 	// returned as it is.
 	"hostOf": func(raw string) string {
