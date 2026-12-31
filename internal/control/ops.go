@@ -30,6 +30,7 @@ type routeView struct {
 	Pinned    string      `json:"pinned,omitempty"`
 	Calls     int         `json:"calls,omitempty"`
 	Owners    *ownersView `json:"owners,omitempty"`
+	Serve     *serveView  `json:"serve,omitempty"`
 }
 
 type ownersView struct {
@@ -49,8 +50,18 @@ func (a *API) view(r *model.Route) routeView {
 	return routeView{
 		ID: r.ID, Method: string(r.Method), Path: r.Path, Operation: r.Operation,
 		Mode: string(r.Mode), Active: r.Active, States: r.States.Names(), Pinned: pinned,
-		Calls: a.opts.Memory.Calls(r.ID), Owners: owners(r),
+		Calls: a.opts.Memory.Calls(r.ID), Owners: owners(r), Serve: a.serveFor(r),
 	}
+}
+
+// serveFor is where an HTTP route's answers come from, nil for routes that
+// can't use the real backend.
+func (a *API) serveFor(r *model.Route) *serveView {
+	if !servable(r) {
+		return nil
+	}
+	v := a.serveOf(r)
+	return &v
 }
 
 func (a *API) routeViews() []routeView {
@@ -308,6 +319,24 @@ func (a *API) addItem(name string, body []byte) (json.RawMessage, *failure) {
 	}
 }
 
+// updateItem replaces an item, as PUT on the collection's CRUD route does.
+// Memory only, never data/.
+func (a *API) updateItem(name, id string, body []byte) (json.RawMessage, *failure) {
+	c, f := a.lookupCollection(name)
+	if f != nil {
+		return nil, f
+	}
+	item, err := a.opts.Memory.UpdateItem(c.cfg, id, body)
+	switch {
+	case err == nil:
+		return item, nil
+	case errors.Is(err, server.ErrUnknownItem):
+		return nil, &failure{http.StatusNotFound, problem{Error: "unknown_item", Collection: c.cfg.Collection, ID: id}}
+	default:
+		return nil, &failure{http.StatusBadRequest, problem{Error: "invalid_body", Collection: c.cfg.Collection, Detail: "send one JSON object, like {\"sku\": \"TEE\"}"}}
+	}
+}
+
 func (a *API) removeItem(name, id string) *failure {
 	c, f := a.lookupCollection(name)
 	if f != nil {
@@ -359,7 +388,7 @@ func (a *API) applyScenario(name string) (scenariosView, *failure) {
 		}
 		return scenariosView{}, &failure{http.StatusNotFound, problem{Error: "unknown_scenario", Scenario: name, Hint: hint(name, names)}}
 	}
-	a.opts.Memory.Apply(s.Name, s.States)
+	a.opts.Memory.ApplyScenario(s)
 	return a.scenariosView(), nil
 }
 
@@ -380,12 +409,12 @@ func (a *API) saveScenario(name, title, description string) (savedScenario, *fai
 	for _, id := range slices.Sorted(maps.Keys(pins)) {
 		states = append(states, model.ScenarioState{Route: id, State: pins[id]})
 	}
-	file, err := config.SaveScenario(a.opts.Dir, config.NewScenario{Name: name, Title: title, Description: description, States: states})
+	file, err := config.SaveScenario(a.opts.Dir, config.NewScenario{Name: name, Title: title, Description: description, States: states, Network: a.opts.Memory.Network()})
 	switch {
 	case err == nil:
 		return savedScenario{Name: name, File: file, States: len(states)}, nil
 	case errors.Is(err, config.ErrScenarioEmpty):
-		return savedScenario{}, &failure{http.StatusBadRequest, problem{Error: "no_pins", Detail: "nothing is pinned; pin a state on each route the scenario should cover, then save"}}
+		return savedScenario{}, &failure{http.StatusBadRequest, problem{Error: "no_pins", Detail: "nothing is pinned and the network is normal; pin a state on each route the scenario should cover, or pick a network, then save"}}
 	case errors.Is(err, config.ErrScenarioName):
 		return savedScenario{}, &failure{http.StatusBadRequest, problem{Error: "bad_name", Scenario: name, Detail: "use lowercase letters, digits and dashes, like checkout-fails"}}
 	case errors.Is(err, config.ErrScenarioExists):

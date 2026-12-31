@@ -128,7 +128,7 @@ func TestUIRoutes_PaneExtras(t *testing.T) {
 	body := rec.Body.String()
 	for _, want := range []string{
 		"2 calls since start or reset",
-		"Backend <code>@tunde</code> · Frontend <code>@ada</code>, <code>@kemi</code>",
+		`<span class="owner-role">Backend</span><span class="owner"><span class="avatar" aria-hidden="true">TU</span>@tunde</span><span class="owner-role">Frontend</span><span class="owner"><span class="avatar" aria-hidden="true">AD</span>@ada</span><span class="owner"><span class="avatar" aria-hidden="true">KE</span>@kemi</span>`,
 		`<code class="path">https://hooks.example/users</code><span class="meta">after 2s · 3 retries</span>`,
 		`>Webhooks <span class="count">1</span></a>`,
 	} {
@@ -160,7 +160,7 @@ func TestUIRoutes_LookWithoutPinning(t *testing.T) {
 		t.Fatalf("looking at a state = %d, pinned %v; looking must not pin", rec.Code, pinned)
 	}
 	for _, want := range []string{
-		`class="chip current" aria-current="true">missing <span class="code">404</span>`,
+		`class="chip current" aria-current="true">missing <span class="code c4">404</span>`,
 		`<input type="hidden" name="state" value="missing"><button type="submit" class="button primary">`,
 		"Pin missing</button>",
 		"<dt>Status</dt><dd><code>404</code></dd>",

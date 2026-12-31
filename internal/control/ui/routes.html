@@ -1,7 +1,6 @@
-{{define "content"}}<div class="heading">
-<h1>Routes</h1>
-<p class="lede">Pick a state to look at it. Pin it to make the mock answer with it; a pin lasts until you remove it or reset, and never changes your files.</p>
-</div>
+{{define "content"}}<h1 class="visually-hidden">Routes</h1>
+<div id="routes" class="routes">
+<aside class="route-col">
 <form id="route-filter" class="filter" action="{{.Base}}routes" hx-get="{{.Base}}routes" hx-trigger="input delay:200ms, submit" hx-target="#route-list" hx-select="#route-list" hx-swap="outerHTML" hx-push-url="true">
 <input type="search" name="q" value="{{.Filter.Q}}" placeholder="Filter by id, method or path" aria-label="Filter routes">
 {{- with .Filter.Group}}
@@ -18,10 +17,9 @@
 {{- end}}
 </fieldset>
 </form>
-<div id="routes" class="routes">
 <nav id="route-list" class="route-list" aria-label="Routes">
 {{- range .List}}
-<h2 class="section">{{.Name}}</h2>
+<h2 class="section"><span class="group-dot g-{{.Tone}}" aria-hidden="true"></span>{{.Name}}</h2>
 <ul>
 {{- range .Rows}}
 <li><a href="{{$.Base}}routes/{{.ID}}" hx-get="{{$.Base}}routes/{{.ID}}" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true"{{if .Current}} aria-current="page"{{end}}><span class="method m-{{.Method}}">{{.Method}}</span><code class="path">{{.Path}}</code><span class="serving{{with .Note}} {{.}}{{end}}">{{.Serving}}</span></a></li>
@@ -31,6 +29,7 @@
 <p class="empty">No routes match.</p>
 {{- end}}
 </nav>
+</aside>
 <section id="route-pane" class="pane" aria-live="polite">
 {{- with .Error}}
 <p class="error" role="alert">{{.}}</p>
@@ -42,15 +41,44 @@
 {{- with .Lifecycle}}
 <span class="tag">{{.}}</span>
 {{- end}}
-</header>
-<p class="meta"><code>{{.ID}}</code>{{with .Summary}} · {{.}}{{end}} · {{if eq .Calls 1}}1 call{{else if .Calls}}{{.Calls}} calls{{else}}no calls{{end}} since start or reset</p>
 {{- with .Owners}}
-<p class="meta owners">{{with .Backend}}Backend {{range $i, $o := .}}{{if $i}}, {{end}}<code>{{$o}}</code>{{end}}{{end}}{{if and .Backend .Frontend}} · {{end}}{{with .Frontend}}Frontend {{range $i, $o := .}}{{if $i}}, {{end}}<code>{{$o}}</code>{{end}}{{end}}</p>
+<p class="owners">{{with .Backend}}<span class="owner-role">Backend</span>{{range .}}<span class="owner"><span class="avatar" aria-hidden="true">{{initials .}}</span>{{.}}</span>{{end}}{{end}}{{with .Frontend}}<span class="owner-role">Frontend</span>{{range .}}<span class="owner"><span class="avatar" aria-hidden="true">{{initials .}}</span>{{.}}</span>{{end}}{{end}}</p>
 {{- end}}
-<h3 class="section">States</h3>
+{{- if not $.Hosted}}
+<button type="button" class="button details-button" hx-get="{{$.Base}}routes/{{.ID}}/details" hx-target="#editor-body" hx-swap="innerHTML">{{icon "settings"}}Edit details</button>
+{{- end}}
+</header>
+<div class="pane-sub">
+<p class="meta"><code>{{.ID}}</code>{{with .Summary}} · {{.}}{{end}} · {{if eq .Calls 1}}1 call{{else if .Calls}}{{.Calls}} calls{{else}}no calls{{end}} since start or reset</p>
+{{- with .Serve}}
+<form class="seg serve-seg" role="group" aria-label="Serve {{.Route}} from" hx-post="{{$.Base}}routes/{{.Route}}/serve" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter">
+<span class="seg-label">Serve</span>
+<button type="submit" name="serve" value="auto" aria-pressed="{{eq .Mode "auto"}}"{{if not .HasBackend}} disabled{{end}}>By status</button>
+<button type="submit" name="serve" value="mock" aria-pressed="{{eq .Mode "mock"}}">Mock</button>
+<button type="submit" name="serve" value="proxy" aria-pressed="{{eq .Mode "proxy"}}"{{if not .HasBackend}} disabled{{end}}>Real backend</button>
+</form>
+{{- end}}
+</div>
+{{- with .Behaviors}}
+<p class="meta behaviors-line">{{icon "layers"}}{{.}}</p>
+{{- end}}
+{{- with .Serve}}
+<div class="serve-row{{if .Backend}} to-backend{{end}}">
+{{- if .Override}}
+<form hx-post="{{$.Base}}routes/{{.Route}}/serve" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter"><input type="hidden" name="serve" value=""><button type="submit" class="link-button">Back to the file's {{.File}}</button></form>
+{{- if not $.Hosted}}
+<form hx-post="{{$.Base}}routes/{{.Route}}/serve/default" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter"><button type="submit" class="link-button">Make {{.Override}} the default</button></form>
+{{- end}}
+{{- end}}
+{{- if or .Override .Backend (not .HasBackend) (eq .Mode "auto")}}
+<p class="meta">{{.Note}}{{if .Override}} Set here until you switch back or reset; the file says {{.File}}.{{end}}</p>
+{{- end}}
+</div>
+{{- end}}
+<h3 class="section split-heading">States{{if not $.Hosted}}<button type="button" class="link-button" hx-get="{{$.Base}}new/state?route={{.ID}}" hx-target="#editor-body" hx-swap="innerHTML">{{icon "plus"}}New state</button>{{end}}</h3>
 <nav class="chips" aria-label="States of {{.ID}}">
 {{- range .Chips}}
-<a href="{{.Href}}" hx-get="{{.Href}}" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true" class="chip{{if .Shown}} current{{end}}"{{if .Shown}} aria-current="true"{{end}}>{{if .Serving}}<span class="live-dot" title="Serving now"><span class="visually-hidden">serving now: </span></span>{{end}}{{.Name}} <span class="code">{{.Code}}</span></a>
+<a href="{{.Href}}" hx-get="{{.Href}}" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true" class="chip{{if .Shown}} current{{end}}"{{if .Shown}} aria-current="true"{{end}}>{{if .Serving}}<span class="live-dot" title="Serving now"><span class="visually-hidden">serving now: </span></span>{{end}}{{.Name}} <span class="code {{codeClass .Code}}">{{.Code}}</span></a>
 {{- end}}
 </nav>
 {{- if ne .Shown.Name .Serving}}
@@ -67,11 +95,16 @@
 {{- else if and .Mode (ne .Mode "active")}}
 <p class="note">This route picks its state by <strong>{{.Mode}}</strong>. Pin a state to override it.</p>
 {{- end}}
+<div class="tab-row">
 <nav class="tabs pane-tabs" aria-label="Details of {{.Shown.Name}}">
 {{- range .Tabs}}
 <a href="{{.Href}}" hx-get="{{.Href}}" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true"{{if .Current}} aria-current="page" class="current"{{end}}>{{.Label}}{{with .Count}} <span class="count">{{.}}</span>{{end}}</a>
 {{- end}}
 </nav>
+{{- if and (ne .Tab "rules") (ne .Tab "webhooks") (not $.Hosted)}}
+<div class="pane-actions"><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/edit" hx-target="#editor-body" hx-swap="innerHTML">{{icon "pencil"}}Edit {{.Shown.Name}}</button><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/delete" hx-target="#editor-body" hx-swap="innerHTML" aria-label="Delete {{.Shown.Name}}">{{icon "trash-2"}}</button></div>
+{{- end}}
+</div>
 {{- if eq .Tab "rules"}}
 {{- with .Rules}}
 <ol class="rules">
@@ -95,6 +128,8 @@
 {{- end}}
 {{- else}}
 {{- with .Shown}}
+<div class="response-grid{{if .Templated}} with-preview{{end}}">
+<div class="response-main">
 <dl class="facts">
 <dt>Status</dt><dd><code>{{.Status}}</code></dd>
 {{- with .Latency}}
@@ -119,9 +154,31 @@
 {{- with .BodyNote}}
 <p class="note">Body: {{.}}</p>
 {{- end}}
+</div>
+{{- if .Templated}}
+<aside class="preview-panel">
+<div class="preview-head">
+<h3>Preview · {{.Name}}</h3>
+<form class="preview-form" hx-get="{{$.Base}}routes/{{$.Pane.ID}}/states/{{.Name}}/preview" hx-trigger="load, change, input delay:400ms from:find input" hx-target="next .preview-out" hx-swap="innerHTML">
+<label>Seed <input name="seed" inputmode="numeric" placeholder="mock's"></label>
+<select name="locale" aria-label="Locale"><option value="">Mock's locale</option><option value="en">English</option><option value="en_NG">English (Nigeria)</option></select>
+</form>
+</div>
+<div class="preview-out" aria-live="polite"></div>
+<p class="meta">Same seed, same data on every run. A preview isn't served: no call is counted.</p>
+</aside>
+{{- end}}
+</div>
 {{- end}}
 {{- end}}
 <p class="note">One request can ask for this state without pinning it: <code>X-Mock-State: {{.Shown.Name}}</code> or <code>?__state={{.Shown.Name}}</code>.</p>
+{{- if .Streams}}
+<h3 class="section">Live sessions</h3>
+<div class="sessions" hx-get="{{$.Base}}routes/{{.ID}}/sessions" hx-trigger="every 2s" hx-swap="innerHTML">{{template "sessions" .Sessions}}</div>
+{{- end}}
+<h3 class="section">Traffic for this route</h3>
+<ol class="traffic route-traffic" sse-swap="request" hx-swap="afterbegin" data-route="{{.ID}}" data-cap="{{20}}">{{range .Traffic}}{{template "row" .}}{{end}}</ol>
+<p class="empty traffic-empty">No requests for this route yet.</p>
 {{- with .Try}}
 <h3 class="section">Try it</h3>
 <pre class="try" data-copy><code>{{.}}</code></pre>

@@ -42,5 +42,29 @@ Open `http://localhost:4001/__mockmachina/ui/` and work through the list in each
 | 27 | At phone width: no sideways scrolling on any view; the menu opens the drawer with focus inside, Esc and a link close it, and a route's details come before the list | ✓ | | |
 | 28 | With reduce motion set in the system, rows, dialogs and buttons don't animate | ✓ | | |
 | 29 | From another device, signed in: the API docs and `/__mockmachina/openapi.yaml` open |  | | |
+| 30 | Edit a state: status and latency save, the file's diff is only those lines, and the next `curl` gets the change | | | |
+| 31 | The edit dialog checks as you type: a bad latency shows an error, a good one says "Looks good"; a save with an error writes nothing | | | |
+| 32 | Changing the file in your editor while the dialog is open makes Save say "changed on disk since you opened it" | | | |
+| 33 | New route and New state (from the New menu and from the pane) write lint-clean files the mock serves | | | |
+| 34 | Edit details changes the summary, status and owners; deleting a state asks for a successor when it's active; deleting a route removes it, and its file when it was the last one | | | |
+| 35 | Data: Edit on a row changes the item for `curl localhost:4001/cart/items`, keeping its id | | | |
+| 36 | Settings: saving the proxy changes one line of `config.yaml`, and requests that match no route go to the new backend | | | |
+| 37 | Import / Export: Preview lists what a spec would add and writes nothing; Import writes it; the three Export links download | | | |
+| 38 | With `--hosted`, none of the editing buttons, the New menu or the config form appear | | | |
+| 39 | Edit details → Behaviours: turning on cursor pagination with size 5 writes one `paginate:` line, and the next `curl` of the route has 5 items and a `nextCursor` | | | |
+| 40 | A rate limit of 2 per minute: the third request answers 429 with `Retry-After`; Traffic shows it with the reason "rate limit"; Reset clears it | | | |
+| 41 | The route pane's behaviours line reads right for the storefront's `orders.list`, `products.list`, `orders.invoice` and `session.avatar` | | | |
+| 42 | Edit a state: a download speed of 20KB/s writes `speed: 20KB/s`, and `curl` of the invoice takes about 0.4 s | | | |
+| 43 | Upload checks appear only on POST, PUT, PATCH and CRUD routes; the avatar route refuses a GIF with 415 | | | |
+| 44 | Serve: with a backend set, Real backend sends the next request there (Traffic tags it "real backend"); Make default writes one `serve:` line; reset puts the file's setting back. Without one, only Mock is enabled | | | |
+| 45 | Network: Slow 3G from the top bar makes the next request take over 200ms and shows a toast; Offline drops requests while the dashboard keeps working; reset puts back Normal | | | |
+| 46 | Save current states with Flaky selected writes `network: flaky` into the scenario; applying it later selects Flaky | | | |
+| 47 | Preview: a templated state's panel fills in the body; changing the seed changes the data; the call count doesn't move | | | |
+| 48 | Traffic for this route lists only that route's requests, and new ones appear without a reload | | | |
+| 49 | Live sessions: connecting to a WebSocket route lists the session and its messages within 2 seconds; closing it removes the session | | | |
+| 50 | With a backend set, Record real responses shows Stop recording and a toast; without one, the panel isn't there | | | |
+| 51 | A request to a proxied route appears in the panel within 2 seconds, with its route and what was swapped; the email in the backend's answer isn't in the recording | | | |
+| 52 | Save as state writes one new state with the scrubbed body (one-state git diff) that `lint` accepts, and the next request with that state gets it | | | |
+| 53 | A recording of a path no route covers saves as a new route with `{id}` in its path | | | |
 
 The ✓ marks in the Chrome column are from headless Chrome driven over the DevTools protocol on 2026-12-23, in light and dark at 1280 pixels and with rows 27 and 28 at 390 pixels, except row 18, which is from 2026-10-15. Row 16 needs a person: the run covered the palette, shortcuts, dialogs, chips and the drawer by keyboard, not every row. Safari and Firefox haven't been run.

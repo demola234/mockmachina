@@ -27,8 +27,8 @@ const (
 )
 
 var (
-	routeFields = []string{"route", "operation", "examples", "summary", "status", "owners", "request", "responses", "active", "mode", "rules", "serve", "crud", "generated", "states"}
-	stateFields = []string{"status", "headers", "body", "latency", "fault", "set", "template", "validateRequest", "generated", "send", "reply", "every", "push", "close", "webhooks", "grpc", "message"}
+	routeFields = []string{"route", "operation", "examples", "summary", "status", "owners", "request", "responses", "active", "mode", "rules", "serve", "crud", "paginate", "rateLimit", "download", "generated", "states"}
+	stateFields = []string{"status", "headers", "body", "latency", "fault", "set", "template", "validateRequest", "generated", "send", "reply", "every", "push", "close", "webhooks", "grpc", "message", "speed", "uploadSpeed"}
 	ownerFields = []string{"backend", "frontend"}
 	fileFields  = []string{"owners", "status"}
 
@@ -177,6 +177,7 @@ func (l *loader) route(res resource, key, node *yaml.Node) *model.Route {
 	l.examples(f, r)
 	l.metadata(f, r)
 	l.behavior(f, r)
+	l.routeBehaviors(f, r)
 	l.mode(f, r)
 	l.rules(f, r)
 	l.crud(f, r)
@@ -263,13 +264,13 @@ func (l *loader) metadata(f map[string]*yaml.Node, r *model.Route) {
 	}
 }
 
-var serveModes = []string{string(model.ServeMock), string(model.ServeProxy)}
+var serveModes = []string{string(model.ServeMock), string(model.ServeProxy), string(model.ServeAuto)}
 
 func (l *loader) serve(file string, v *yaml.Node) model.Serve {
 	if slices.Contains(serveModes, v.Value) {
 		return model.Serve(v.Value)
 	}
-	l.add(file, v.Line, "serve %q isn't valid (%s)", v.Value, closeMatchOr(v.Value, serveModes, "expected mock or proxy"))
+	l.add(file, v.Line, "serve %q isn't valid (%s)", v.Value, closeMatchOr(v.Value, serveModes, "expected mock, proxy or auto"))
 	return model.ServeMock
 }
 
@@ -492,6 +493,7 @@ func (l *loader) state(file, dir string, r *model.Route, key, node *yaml.Node) *
 	}
 	l.grpcStatus(file, method, f, st)
 	l.grpcState(file, r, f, st)
+	l.stateBehaviors(file, method, f, st)
 	return st
 }
 
@@ -575,6 +577,9 @@ func (l *loader) body(file, dir string, node *yaml.Node) model.Body {
 	if err != nil {
 		l.add(file, node.Line, "body file %q not found in %s", node.Value, dir)
 		return model.Body{}
+	}
+	if msg := bodyTooBig(name, len(data)); msg != "" {
+		l.add(file, node.Line, "%s", msg)
 	}
 	return model.Body{File: node.Value, Data: data, ContentType: contentType(node.Value)}
 }

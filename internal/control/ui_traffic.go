@@ -77,13 +77,14 @@ type filterTab struct {
 
 type trafficPage struct {
 	page
-	Filters []filterTab
-	Rows    []trafficRow
+	Filters    []filterTab
+	Rows       []trafficRow
+	Recordings recordingsPanel
 }
 
 func (a *API) trafficView(w http.ResponseWriter, req *http.Request) {
 	filter := req.FormValue("filter")
-	tp := trafficPage{page: a.page(req, "Traffic")}
+	tp := trafficPage{page: a.page(req, "Traffic"), Recordings: a.recordingsPanel()}
 	if filter != "" {
 		tp.Events += "?filter=" + filter
 	}
@@ -118,4 +119,21 @@ func (a *API) uiEvents(w http.ResponseWriter, req *http.Request) {
 		}
 		return strings.ReplaceAll(b.String(), "\n", " "), true
 	})
+}
+
+// routeTrafficRows is how many of a route's latest requests its pane lists.
+const routeTrafficRows = 20
+
+// routeTraffic is a route's latest requests, newest first.
+func (a *API) routeTraffic(id string) []trafficRow {
+	var rows []trafficRow
+	for _, e := range a.events.recent() {
+		if e.Route == id {
+			rows = append(rows, rowFor(e))
+			if len(rows) == routeTrafficRows {
+				break
+			}
+		}
+	}
+	return rows
 }

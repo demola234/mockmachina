@@ -24,7 +24,7 @@
 </section>
 <div class="stack">
 <section class="panel">
-<h2>Pinned routes</h2>
+<div class="panel-head"><h2>Pinned routes</h2></div>
 {{- with .Pins}}
 <ul class="pins">
 {{- range .}}
@@ -36,7 +36,7 @@
 {{- end}}
 </section>
 <section class="panel">
-<h2>Contract status</h2>
+<div class="panel-head"><h2>Contract status</h2><a class="meta" href="{{.Base}}routes">Routes →</a></div>
 <ul class="pins statuses">
 {{- range .Statuses}}
 <li><a href="{{$.Base}}routes?status={{.Status}}"><span class="dot s-{{.Status}}" aria-hidden="true"></span><span>{{.Label}}</span><span class="count">{{.Count}}</span></a></li>

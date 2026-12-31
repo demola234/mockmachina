@@ -186,10 +186,10 @@ func TestStart_SettingsViewShowsWhatItRunsWith(t *testing.T) {
 		t.Fatalf("GET settings = %d", code)
 	}
 	for _, want := range []string{
-		"<dt>Address</dt><dd><code>http://127.0.0.1:" + port + "</code> <span class=\"meta\">--host / --port</span>",
-		"<dt>Seed</dt><dd><code>42</code> <span class=\"meta\">--seed</span>",
-		"<dt>CORS headers</dt><dd><code>off</code> <span class=\"meta\">--no-cors</span>",
-		"<dt>Control token</dt><dd><code>not needed: only this machine can reach the mock</code>",
+		`<div class="v"><code>http://127.0.0.1:` + port + `</code><span class="from">--host / --port</span>`,
+		`<div class="v"><code>42</code><span class="from">--seed</span>`,
+		`<div class="v"><code>off</code><span class="from">--no-cors</span>`,
+		`<div class="v"><code>not needed: only this machine can reach the mock</code>`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("settings missing %q", want)
@@ -212,7 +212,7 @@ func TestStart_SettingsNameTheTokenSourceNotTheToken(t *testing.T) {
 		}
 	}()
 	_, body := get(t, "http://127.0.0.1:"+port+"/__mockmachina/ui/settings", "")
-	if !strings.Contains(body, "<dt>Outbound requests</dt><dd><code>public addresses only</code>") {
+	if !strings.Contains(body, `<div class="t">Outbound requests</div>`) || !strings.Contains(body, "<code>public addresses only</code>") {
 		t.Errorf("settings don't say outbound requests are restricted:\n%s", body)
 	}
 	if !strings.Contains(body, "<code>from MOCKMACHINA_CONTROL_TOKEN</code>") || strings.Contains(body, "s3cret-value") {

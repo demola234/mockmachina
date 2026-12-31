@@ -1,12 +1,65 @@
 # Changelog
 
-All notable changes to MockMachina are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Release tags are `mock_machina/vX.Y.Z`.
+All notable changes to MockMachina are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Release tags are `vX.Y.Z`; releases up to 0.5.0 were tagged `mock_machina/vX.Y.Z` in `demola234/tiny-tools`.
 
 ## [Unreleased]
 
 ### Changed
 
-- MockMachina has its own repository, `demola234/mockmachina` (ADR 008). The module path is `github.com/demola234/mockmachina`, releases are tagged `vX.Y.Z`, and the install script, `mockmachina update`, the Homebrew formula and the Scoop manifest all look there. Earlier releases stay in `demola234/tiny-tools`.
+- MockMachina has its own repository, `demola234/mockmachina` (ADR 008). The module path is `github.com/demola234/mockmachina`, releases are tagged `vX.Y.Z`, and the install script, `mockmachina update`, the Homebrew formula and the Scoop manifest all look there. Releases up to 0.5.0 stay in `demola234/tiny-tools`, tagged `mock_machina/vX.Y.Z`; this is the first release from here.
+- The dashboard is redesigned after the product mockup: Geist type, a quieter palette with light and dark themes, a sidebar with route groups in their own colors, a full-height Routes workspace with the filters in their own column, owners as avatars, a preview panel beside the response, and colored methods, status codes and endpoints.
+- Settings is laid out by topic (server, responses, access, `config.yaml`, appearance), each value with where it came from, and the theme can be picked there.
+- The dashboard, sign-in page, browser tab and API docs use the MockMachina logo.
+- Motion throughout, all of it off when your system asks for reduced motion: panels settle in, new traffic slides in, menus, dialogs and toasts ease in, presses and hovers answer, icons animate when pressed, the theme cross-fades, and the overview's numbers count up.
+
+### Fixed
+
+- The dashboard no longer scrolls sideways at tablet widths, and long values in Settings wrap instead of overflowing.
+
+## [0.5.0] - 2026-12-31
+
+The running mock can be steered from the dashboard: where each route's answers come from, how bad the network is, and what's happening on each route right now. And what the real backend answers can become states, with personal data swapped for fakes first.
+
+### Added
+
+- A Serve toggle on each HTTP route (By status, Mock, Real backend) that lasts until you switch back or reset, like a pin, with "Make … the default" to write it to the file. `serve: auto` in the file format sends a route to the real backend once its contract status is `implemented`. `PUT` and `DELETE /__mockmachina/routes/{id}/serve`.
+- Network profiles: Normal, Slow 3G (400ms ± 200ms, 50KB/s), Flaky (up to 1.5s, 1 in 10 connections reset) and Offline. Pick one from the top bar or with `PUT /__mockmachina/network`, for one request with `X-Mock-Network`, or in a scenario with `network:`. Save current states keeps it. They apply to mocked and proxied answers and gRPC calls (a dropped call answers `UNAVAILABLE`), never to the dashboard or control API. See [bad networks](docs/scenarios.md#bad-networks).
+- A preview of any templated state with its templates filled in, from a seed and a locale, without counting a request; `GET /__mockmachina/routes/{id}/states/{state}/preview`.
+- Traffic for this route on the route pane, updated live.
+- Live WebSocket and SSE sessions on stream routes, with their latest messages; `GET /__mockmachina/sessions`.
+- Recording real responses: with a backend set, Traffic's Record real responses keeps the last 50 answers from it, with emails, phone numbers, card numbers, tokens and secret fields swapped for fakes and credential headers dropped before anything is kept, and Save as state turns one into a state of its route or a new route. `POST`/`DELETE /__mockmachina/recording`, `GET /__mockmachina/recordings`, `POST /__mockmachina/recordings/{n}/save`. See [recording real responses](docs/dashboard.md#recording-real-responses), including what the scrubber doesn't catch.
+
+### Changed
+
+- A scenario can be network-only, and applying any scenario sets its network (normal when it names none).
+
+## [0.4.0] - 2026-12-30
+
+The dashboard edits the contract, not only shows it, and the file format gains the behaviours apps need screens for: pages, rate limits, downloads and uploads.
+
+### Added
+
+- `paginate` on a route serves its JSON list, or its CRUD collection, a page at a time: by cursor (`?cursor=`, `nextCursor`) or by page number (`?page=`, `?perPage=`, `X-Total-Count` and `Link`). `total` repeats the sample items, with new ids, until there are that many. See [pages](docs/file-format.md#pages).
+- `rateLimit` on a route answers 429 with `Retry-After` and `X-RateLimit-*` headers after a number of requests in a window, counted per client, per `Authorization` header or for everyone, from a state you name or a built-in answer. Naming a state, pins and scenarios skip it. See [rate limits](docs/file-format.md#rate-limits).
+- Downloads: body files are served with their real type (PDF, images, CSV, ZIP, audio and video), `download` names the saved file (`invoice-{{ path.id }}.pdf`), `speed` sends a state's body slowly (`200KB/s`), and a truncated fault can stop at a point (`at: 70%`). See [downloads](docs/file-format.md#downloads).
+- Uploads: `request.upload` answers 413 `too_large` or 415 `wrong_type` for files over a size or of a type not listed, and `uploadSpeed` reads an upload slowly or stalls it. See [uploads](docs/file-format.md#uploads).
+- The dashboard edits all of these (Edit details → Behaviours, and speeds in the state editor), the routes pane sums them up, and `PATCH` on routes and states takes them. OpenAPI export describes them, and import reads them back.
+- The storefront example pages its orders, rate-limits its products, and gains an invoice download and an avatar upload.
+
+- Edit a state from the Routes page: status, latency and jitter, fault, headers and JSON body. Add a route or a state, edit a route's summary, contract status, owners and active state, and delete states and routes. Every change is written one key at a time, so comments, blank lines and everything you didn't touch stay as they were; it's checked against the whole project before it's written; and a file changed since the dialog opened is never overwritten. The dialogs check as you type. See [editing](docs/dashboard.md#editing).
+- Edit CRUD collection items on Data (memory only, like adding and deleting).
+- Edit `config.yaml`'s proxy, seed and locale from Settings.
+- An Import / Export dialog: preview and import an OpenAPI, Swagger or Postman spec as `mockmachina import` would, and download the routes as OpenAPI or as a Postman collection and environment (`/__mockmachina/postman.json`, `/__mockmachina/postman-environment.json`).
+- Control API endpoints for all of it: `POST`, `PATCH` and `DELETE` on `/__mockmachina/routes/{id}` and its states, `PUT /__mockmachina/collections/{name}/{id}`, `PATCH /__mockmachina/config` and `POST /__mockmachina/import`, with `hash` to refuse stale edits and `?dry_run=1`. See [editing files](docs/control-api.md#editing-files).
+
+### Changed
+
+- `--max-body` no longer reads a request body of known length before the route sees it, so a state can set how fast it's read. Bodies over the limit, and bodies of unknown length, are refused or read as before, and every route still reads the whole body before answering.
+- CORS now exposes the paging, rate-limit and download headers to browser apps.
+
+### Fixed
+
+- After a few page changes the dashboard could stop answering clicks: each page the browser kept in its back/forward cache held its live-update connection open, and browsers allow six per host. The connection now closes when you leave a page, and a page brought back from the cache reloads.
 
 ## [0.3.0] - 2026-12-24
 
