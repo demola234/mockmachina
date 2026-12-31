@@ -1,29 +1,77 @@
-{{define "content"}}<div class="heading">
+{{define "content"}}<div class="set">
+<nav class="set-nav" aria-label="Settings sections">
+<div class="gh">This mock</div>
+{{- range .Sections}}
+<a class="sitem" href="#{{.ID}}">{{.Title}}</a>
+{{- end}}
+{{- if not .Hosted}}
+<div class="gh">Files</div>
+<a class="sitem" href="#config">config.yaml</a>
+{{- end}}
+<div class="gh">Dashboard</div>
+<a class="sitem" href="#appearance">Appearance</a>
+</nav>
+<div class="set-in">
 <h1>Settings</h1>
-<p class="lede">What this mock is running with, and where each value came from. Change them with <code>start</code>'s flags or <code>.mockmachina/config.yaml</code>, then restart.</p>
+<p class="lead">What this mock runs with, and where each value came from. Flags and <code>config.yaml</code> set them; this page shows them, and edits the file.</p>
+{{- range .Sections}}
+<section class="sblock" id="{{.ID}}">
+<h2>{{.Title}}</h2>
+<p class="sblock-lead">{{.Lead}}</p>
+{{- range .Rows}}
+<div class="srow">
+<div><div class="t">{{.Name}}</div>{{with .Desc}}<div class="d">{{.}}</div>{{end}}</div>
+<div class="v"><code>{{.Value}}</code>{{with .From}}{{if gt (len .) 28}}<span class="from-note">{{.}}</span>{{else}}<span class="from{{if eq . "default"}} is-default{{end}}">{{.}}</span>{{end}}{{end}}</div>
 </div>
-<section class="panel">
-<h2>Server</h2>
-{{- with .Settings}}
-<dl class="facts settings">
-{{- range .}}
-<dt>{{.Name}}</dt><dd><code>{{.Value}}</code>{{with .From}} <span class="meta">{{.}}</span>{{end}}</dd>
 {{- end}}
-{{- with $.GRPC}}
-<dt>gRPC</dt><dd><code>{{.}}</code></dd>
-{{- end}}
-</dl>
+</section>
 {{- else}}
 <p class="empty">This mock didn't report its settings.</p>
 {{- end}}
+{{- if not .Hosted}}
+<section class="sblock" id="config-form">
+<h2 id="config">config.yaml</h2>
+{{- with .Config}}
+<p class="sblock-lead">Saved to the file one line at a time. Host <code>{{.Host}}</code> and port <code>{{.Port}}</code> need a restart, so change them in the file; a <code>--proxy</code> or <code>--seed</code> flag wins over it.</p>
+{{- with .Notice}}
+<p class="notice" role="status">{{.}}</p>
+{{- end}}
+{{- with .Error}}
+<p class="error" role="alert">{{.}}</p>
+{{- end}}
+<form class="set-form" hx-post="{{$.Base}}settings" hx-target="#config-form" hx-select="#config-form" hx-swap="outerHTML">
+<input type="hidden" name="hash" value="{{.Hash}}">
+<div class="srow">
+<div><label class="t" for="cfg-proxy">Real backend</label><div class="d">Requests for routes served from it, and paths no route covers.</div></div>
+<div class="v"><input class="input" id="cfg-proxy" name="proxy" value="{{.Proxy}}" placeholder="http://localhost:8080"></div>
+</div>
+<div class="srow">
+<div><label class="t" for="cfg-seed">Seed</label><div class="d">A fixed seed makes every run the same. Applies on restart.</div></div>
+<div class="v"><input class="input narrow" id="cfg-seed" name="seed" inputmode="numeric" value="{{.Seed}}" placeholder="picked at start"></div>
+</div>
+<div class="srow">
+<div><label class="t" for="cfg-locale">Locale</label><div class="d">The language of fake data.</div></div>
+<div class="v"><select class="input" id="cfg-locale" name="locale">
+{{- $locale := .Locale}}
+{{- range .Locales}}
+<option{{if eq . $locale}} selected{{end}}>{{.}}</option>
+{{- end}}
+</select></div>
+</div>
+<div class="set-actions"><button type="submit" class="button primary">Save changes</button></div>
+</form>
+{{- end}}
 </section>
-<section class="panel">
-<h2>Dashboard</h2>
-<fieldset class="tabs theme-choice">
+{{- end}}
+<section class="sblock" id="appearance">
+<h2>Appearance</h2>
+<p class="sblock-lead">How the dashboard looks in this browser. It's kept here only.</p>
+<fieldset class="themecards">
 <legend class="visually-hidden">Theme</legend>
-<label><input type="radio" name="theme" value="system" data-theme-choice>System</label>
-<label><input type="radio" name="theme" value="light" data-theme-choice>Light</label>
-<label><input type="radio" name="theme" value="dark" data-theme-choice>Dark</label>
+<label class="tcard"><input type="radio" name="theme" value="system" data-theme-choice><span class="tprev split" aria-hidden="true"><span class="tp light"><i></i><b></b></span><span class="tp dark"><i></i><b></b></span></span><span class="tname">{{icon "sun-moon"}}System</span></label>
+<label class="tcard"><input type="radio" name="theme" value="light" data-theme-choice><span class="tprev" aria-hidden="true"><span class="tp light"><i></i><b></b></span></span><span class="tname">{{icon "sun-moon"}}Light</span></label>
+<label class="tcard"><input type="radio" name="theme" value="dark" data-theme-choice><span class="tprev" aria-hidden="true"><span class="tp dark"><i></i><b></b></span></span><span class="tname">{{icon "sun-moon"}}Dark</span></label>
 </fieldset>
-<p class="meta">Kept in this browser only.</p>
-</section>{{end}}
+</section>
+</div>
+</div>{{end}}

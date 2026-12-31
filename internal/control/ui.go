@@ -34,12 +34,45 @@ var funcs = template.FuncMap{
 		}
 		return template.HTML(`<svg class="icon" aria-hidden="true"><use href="#i-` + name + `"></use></svg>`) //nolint:gosec // the name is checked above and comes from our templates
 	},
+	// codeClass colors a status by its class, as the mockup does: c2 for
+	// 2xx, c3, c4 and c5, and cx for anything else (gRPC codes, faults).
+	"codeClass": func(code string) string {
+		if len(code) == 3 && code[0] >= '2' && code[0] <= '5' && code[1] >= '0' && code[1] <= '9' {
+			return "c" + code[:1]
+		}
+		return "cx"
+	},
+	// initials are a handle's first two letters, for an avatar: @tunde → TU.
+	"initials": func(handle string) string {
+		h := strings.ToUpper(strings.TrimLeft(handle, "@"))
+		if len(h) > 2 {
+			h = h[:2]
+		}
+		return h
+	},
+	// firstWord and afterFirst split "GET /cart" into its method and path.
+	"firstWord": func(s string) string {
+		w, _, _ := strings.Cut(s, " ")
+		return w
+	},
+	"afterFirst": func(s string) string {
+		_, rest, _ := strings.Cut(s, " ")
+		return rest
+	},
+	// hostOf is a URL's host and port, for short labels; anything else is
+	// returned as it is.
+	"hostOf": func(raw string) string {
+		if u, err := url.Parse(raw); err == nil && u.Host != "" {
+			return u.Host
+		}
+		return raw
+	},
 }
 
 var iconName = regexp.MustCompile(`^[a-z0-9-]+$`)
 
 func parsePages(names ...string) map[string]*template.Template {
-	layout := template.Must(template.New("").Funcs(funcs).ParseFS(uiFiles, "ui/layout.html", "ui/rows.html", "ui/icons.html"))
+	layout := template.Must(template.New("").Funcs(funcs).ParseFS(uiFiles, "ui/layout.html", "ui/rows.html", "ui/icons.html", "ui/edit.html"))
 	out := make(map[string]*template.Template, len(names))
 	for _, name := range names {
 		out[name] = template.Must(template.Must(layout.Clone()).ParseFS(uiFiles, "ui/"+name+".html"))
@@ -71,6 +104,8 @@ func (a *API) mountUI() {
 	a.mux.HandleFunc("GET "+uiPrefix+"data/{name}", a.dataView)
 	a.mux.HandleFunc("POST "+uiPrefix+"data/{name}/{id}/delete", a.deleteFromUI)
 	a.mux.HandleFunc("POST "+uiPrefix+"data/{name}/add", a.addFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"data/{name}/{id}/edit", a.editItemForm)
+	a.mux.HandleFunc("POST "+uiPrefix+"data/{name}/{id}", a.saveItemFromUI)
 	a.mux.HandleFunc("POST "+uiPrefix+"reset", a.resetFromUI)
 	a.mux.HandleFunc("GET "+uiPrefix+"scenarios", a.scenariosPage)
 	a.mux.HandleFunc("GET "+uiPrefix+"coverage", a.coveragePage)
@@ -78,6 +113,7 @@ func (a *API) mountUI() {
 	a.mux.HandleFunc("POST "+uiPrefix+"coverage/next", a.coverageNextFromUI)
 	a.mux.HandleFunc("GET "+uiPrefix+"palette", a.palette)
 	a.mux.HandleFunc("GET "+uiPrefix+"settings", a.settingsView)
+	a.mux.HandleFunc("POST "+uiPrefix+"settings", a.saveConfigFromUI)
 	a.mux.HandleFunc("POST "+uiPrefix+"login", a.login)
 	a.mux.HandleFunc("POST "+uiPrefix+"scenarios/{name}/apply", a.applyFromUI)
 	a.mux.HandleFunc("POST "+uiPrefix+"scenarios", a.saveScenarioFromUI)
@@ -87,6 +123,32 @@ func (a *API) mountUI() {
 	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/pin", a.pinFromUI)
 	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/unpin", a.unpinFromUI)
 	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/default", a.defaultFromUI)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/serve", a.serveFromUI)
+	a.mux.HandleFunc("POST "+uiPrefix+"network", a.networkFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"routes/{id}/states/{state}/preview", a.previewFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"routes/{id}/sessions", a.sessionsFromUI)
+	a.mux.HandleFunc("POST "+uiPrefix+"recording", a.recordingFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"recordings", a.recordingsFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"recordings/{n}/save", a.saveRecordingDialog)
+	a.mux.HandleFunc("POST "+uiPrefix+"recordings/{n}/save", a.saveRecordingFromUI)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/serve/default", a.serveDefaultFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"routes/{id}/states/{state}/edit", a.editStateForm)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/states/{state}", a.saveStateFromUI)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/states/{state}/check", a.checkStateFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"routes/{id}/details", a.detailsDialog)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/details", a.saveDetails)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/details/check", a.checkDetails)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/delete", a.deleteRouteFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"routes/{id}/states/{state}/delete", a.deleteStateDialog)
+	a.mux.HandleFunc("POST "+uiPrefix+"routes/{id}/states/{state}/delete", a.deleteStateFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"import", a.importDialog)
+	a.mux.HandleFunc("POST "+uiPrefix+"import", a.importFromUI)
+	a.mux.HandleFunc("GET "+uiPrefix+"new/route", a.newRouteForm)
+	a.mux.HandleFunc("POST "+uiPrefix+"new/route", a.saveNewRoute)
+	a.mux.HandleFunc("POST "+uiPrefix+"new/route/check", a.checkNewRoute)
+	a.mux.HandleFunc("GET "+uiPrefix+"new/state", a.newStateForm)
+	a.mux.HandleFunc("POST "+uiPrefix+"new/state", a.saveNewState)
+	a.mux.HandleFunc("POST "+uiPrefix+"new/state/check", a.checkNewState)
 }
 
 func guardUI(w http.ResponseWriter, req *http.Request) bool {
@@ -113,6 +175,23 @@ type navItem struct {
 type groupItem struct {
 	Name  string
 	Count int
+	Tone  string
+}
+
+// groupTones are the colors route groups take, in the order groups first
+// appear in the project, so neighbors differ and a group keeps its color
+// when a filter hides others.
+var groupTones = []string{"blue", "violet", "orange", "green", "rose", "teal", "amber", "red"}
+
+// toneOf gives each group of routes its color.
+func toneOf(routes []*model.Route) map[string]string {
+	tones := map[string]string{}
+	for _, r := range routes {
+		if _, ok := tones[r.Group]; !ok {
+			tones[r.Group] = groupTones[len(tones)%len(groupTones)]
+		}
+	}
+	return tones
 }
 
 type page struct {
@@ -126,8 +205,11 @@ type page struct {
 	Host   string
 	GRPC   string
 	Proxy  string
-	Nav    []navItem
-	Groups []groupItem
+	// Network is the mock-wide profile, for the top bar's selector.
+	Network  string
+	Networks []networkChoice
+	Nav      []navItem
+	Groups   []groupItem
 }
 
 func (a *API) page(req *http.Request, title string) page {
@@ -138,7 +220,7 @@ func (a *API) page(req *http.Request, title string) page {
 		"", strconv.Itoa(len(p.Routes)), strconv.Itoa(total), strconv.Itoa(len(a.collectionViews())),
 		strconv.Itoa(len(p.Scenarios)), strconv.Itoa(a.coverageView().Percent) + "%",
 	}
-	pg := page{Hosted: a.opts.Hosted, Base: uiPrefix, Docs: prefix + "docs/", Self: currentPage(req), Events: uiPrefix + "events", Name: name, Title: title, Host: req.Host, GRPC: a.grpc, Proxy: p.Config.Proxy}
+	pg := page{Hosted: a.opts.Hosted, Base: uiPrefix, Docs: prefix + "docs/", Self: currentPage(req), Events: uiPrefix + "events", Name: name, Title: title, Host: req.Host, GRPC: a.grpc, Proxy: a.backend(), Network: string(a.opts.Memory.Network()), Networks: networkChoices}
 	for i, v := range views {
 		heading := ""
 		if i == 0 || v.group != views[i-1].group {
@@ -146,12 +228,13 @@ func (a *API) page(req *http.Request, title string) page {
 		}
 		pg.Nav = append(pg.Nav, navItem{Heading: heading, Icon: v.icon, Label: v.label, Href: uiPrefix + v.path, Count: counts[i], Current: v.label == title})
 	}
+	tones := toneOf(p.Routes)
 	for _, r := range p.Routes {
 		if n := len(pg.Groups); n > 0 && pg.Groups[n-1].Name == r.Group {
 			pg.Groups[n-1].Count++
 			continue
 		}
-		pg.Groups = append(pg.Groups, groupItem{Name: r.Group, Count: 1})
+		pg.Groups = append(pg.Groups, groupItem{Name: r.Group, Count: 1, Tone: tones[r.Group]})
 	}
 	return pg
 }

@@ -30,13 +30,13 @@
 </header>
 <p class="endpoints">
 {{- range .Endpoints}}
-<code class="endpoint">{{.}}</code>
+<code class="endpoint m-{{firstWord .}}"><span class="ep-method">{{firstWord .}}</span> {{afterFirst .}}</code>
 {{- end}}
 </p>
 <details class="add-item"{{if $.Draft}} open{{end}}>
 <summary>Add an item</summary>
 <form class="stack-form" hx-post="{{$.Base}}data/{{.Name}}/add" hx-target="#data" hx-select="#data" hx-swap="outerHTML">
-<label>JSON, as your app would POST it. Leave out <code>{{.IDField}}</code> to get one made for you.
+<label><span>JSON, as your app would POST it. Leave out <code>{{.IDField}}</code> to get one made for you.</span>
 <textarea name="item" rows="4" required spellcheck="false" placeholder="{&#34;sku&#34;: &#34;TEE&#34;, &#34;qty&#34;: 1}">{{$.Draft}}</textarea></label>
 <button type="submit" class="button primary">{{icon "plus"}}Add</button>
 </form>
@@ -47,7 +47,7 @@
 <thead><tr>{{range .Columns}}<th scope="col">{{.}}</th>{{end}}<th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
 <tbody>
 {{- range .Rows}}
-<tr>{{range .Cells}}<td><code>{{.}}</code></td>{{end}}<td><form hx-post="{{.Delete}}" hx-target="#data" hx-select="#data" hx-swap="outerHTML"><button type="submit" class="link-button" aria-label="Delete {{.ID}}">{{icon "trash-2"}}Delete</button></form></td></tr>
+<tr>{{range .Cells}}<td><code>{{.}}</code></td>{{end}}<td class="row-actions"><button type="button" class="link-button" hx-get="{{.Edit}}" hx-target="#editor-body" hx-swap="innerHTML" aria-label="Edit {{.ID}}">{{icon "pencil"}}Edit</button><form hx-post="{{.Delete}}" hx-target="#data" hx-select="#data" hx-swap="outerHTML"><button type="submit" class="link-button" aria-label="Delete {{.ID}}">{{icon "trash-2"}}Delete</button></form></td></tr>
 {{- end}}
 </tbody>
 </table>

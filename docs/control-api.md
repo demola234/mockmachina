@@ -24,6 +24,24 @@ A running mock answers a small HTTP API under `/__mockmachina/` on its own port.
 | `GET /__mockmachina/openapi.yaml` | The routes as an OpenAPI 3.1 file, as `mockmachina export` writes it |
 | `GET /__mockmachina/healthz` | `{"status":"ok","routes":14}`, to anyone, for health checks |
 | `GET /__mockmachina/metrics` | Requests and timings in Prometheus's text format ([hosting](hosting.md#on-a-container-platform)) |
+| `POST /__mockmachina/routes` | Add a route ([editing](#editing-files)) |
+| `PATCH /__mockmachina/routes/{id}` | Change a route's summary, status, owners, active state, `paginate`, `rateLimit`, `download` or `upload` |
+| `DELETE /__mockmachina/routes/{id}` | Delete a route |
+| `POST /__mockmachina/routes/{id}/states` | Add a state |
+| `PATCH /__mockmachina/routes/{id}/states/{state}` | Change a state's status, latency, jitter, fault, headers, body, `speed` or `uploadSpeed` |
+| `DELETE /__mockmachina/routes/{id}/states/{state}` | Delete a state |
+| `PUT /__mockmachina/collections/{name}/{id}` | Replace a CRUD item, as `PUT` on its route would |
+| `PATCH /__mockmachina/config` | Change `config.yaml`'s proxy, seed or locale |
+| `POST /__mockmachina/import` | Import an OpenAPI, Swagger or Postman spec sent as the body |
+| `GET /__mockmachina/postman.json`, `postman-environment.json` | The routes as a Postman collection and environment |
+| `PUT /__mockmachina/routes/{id}/serve` | Serve an HTTP route from `mock`, `proxy` (the real backend) or `auto` until reset: `{"serve": "proxy"}`. 409 `no_backend` without a backend |
+| `DELETE /__mockmachina/routes/{id}/serve` | Back to the file's `serve` |
+| `GET /__mockmachina/network`, `PUT /__mockmachina/network` | The [network profile](scenarios.md#bad-networks) for every request: `{"network": "slow"}` (`normal`, `slow`, `flaky`, `offline`) |
+| `GET /__mockmachina/routes/{id}/states/{state}/preview` | The state's headers and body with templates filled in from a sample request, `?seed=&locale=`; nothing is served or counted |
+| `GET /__mockmachina/sessions` | Open WebSocket and SSE connections and their last 20 messages, `?route=` for one route |
+| `POST /__mockmachina/recording`, `DELETE /__mockmachina/recording` | Start or stop [recording real responses](dashboard.md#recording-real-responses); 409 `no_backend` without a backend |
+| `GET /__mockmachina/recordings` | What's been recorded, newest first, already scrubbed, with `swaps` saying what was replaced |
+| `POST /__mockmachina/recordings/{n}/save` | Save recording `n` as a state of its route, or as a new route: `{"name": "recorded"}` (optional) |
 
 Route paths under `/__mockmachina/` are reserved; `lint` and `start` report one as a problem.
 
@@ -91,7 +109,7 @@ data: {"time":"2026-10-14T09:12:03.512Z","method":"GET","path":"/users","status"
 
 `duration_ms` is how long the mock took, from receiving the request to finishing the response, including any `latency`. For a WebSocket or SSE stream it's the time to open the stream, and for a webhook it's the time the call to your URL took.
 
-`reason` says why the state was chosen: `header`, `query`, `scenario` (the `X-Mock-Scenario` header), `control` (a pin), `rule` (with `rule`, its number), `sequential`, `random` or `active`. Other fields appear when they apply: `grpc_code`, `problem`, `suggestion`, `fault`, `detail`, `proxied` and `webhook`. HTTP, WebSocket, SSE, GraphQL, gRPC and webhook requests all show up.
+`reason` says why the state was chosen: `header`, `query`, `scenario` (the `X-Mock-Scenario` header), `control` (a pin), `rule` (with `rule`, its number), `sequential`, `random`, `rate limit` or `active`. Other fields appear when they apply: `grpc_code`, `problem`, `suggestion`, `fault`, `detail`, `proxied`, `webhook` and `network` (the profile, when not normal). HTTP, WebSocket, SSE, GraphQL, gRPC and webhook requests all show up.
 
 When a routes file is saved and the project reloads, the stream sends:
 
@@ -189,6 +207,32 @@ curl -X POST localhost:4001/__mockmachina/scenarios -d '{"name":"checkout-fails"
 ```
 
 This writes `.mockmachina/scenarios/checkout-fails.yaml` with every pinned route and its state, ready to commit. It never overwrites a file: a name that's taken answers `409` with `exists`, a name that isn't lowercase letters, digits and dashes answers `400` with `bad_name`, and nothing pinned answers `400` with `no_pins`. The mock reads the new file on its next hot reload, like any other edit.
+
+## Editing files
+
+The editing endpoints change your files as the [dashboard](dashboard.md#editing) does: one key at a time, checked against the whole project before anything is written, and never over a change made since you read the file.
+
+```sh
+curl -X PATCH localhost:4001/__mockmachina/routes/users.list/states/empty -d '{"status": 503, "latency": "2s"}'
+```
+
+```json
+{"file":"routes/users.yaml","hash":"9f3c…"}
+```
+
+- **Only the fields you send change.** A field set to `null`, `""` or `0` is removed from the state.
+- **Behaviours** take the [file format's](file-format.md#pages) shapes, with sizes, speeds and windows as text: `{"paginate": {"style": "page", "size": 10}, "rateLimit": {"limit": 60, "per": "1m", "by": "token"}, "upload": {"max": "5MB", "types": ["image/png"]}, "download": "invoice.pdf"}` on a route, `{"speed": "200KB/s", "uploadSpeed": "stall"}` on a state. `null` (or `""`) removes one.
+- **`hash`** is the file's SHA-256 as you last saw it, from the previous answer. Send it back, and an edit made since then is refused with `409` `stale` instead of being overwritten. Leave it out to skip the check.
+- **`?dry_run=1`** checks without writing.
+- **An edit that would break the project** answers `422` `invalid` with `problems`, the lines `lint` would print. Nothing is written.
+
+```sh
+curl -X POST localhost:4001/__mockmachina/routes -d '{"method": "GET", "path": "/health", "states": [{"name": "ok", "body": {"up": true}}]}'
+curl -X DELETE 'localhost:4001/__mockmachina/routes/users.list/states/full?active=empty'
+curl -X POST 'localhost:4001/__mockmachina/import?dry_run=1&name=shop.yaml' --data-binary @shop.yaml
+```
+
+Deleting the active state needs `active`, the state that takes over. In [hosted mode](hosting.md#hosted-mode) every editing endpoint answers `403` `hosted`.
 
 ## Who can use it
 

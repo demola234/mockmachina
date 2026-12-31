@@ -22,11 +22,15 @@ The "Phase version" column is the version each phase was planned under. Releases
 | 7 | v0.7 | TUI, Docker, releases, HTTPS | Built; see [verification debt](#verification-debt) | 0.1.0 |
 | 8 | v0.8 | Control API and live events | Built | 0.2.0 |
 | 9 | v0.9 | Web dashboard, scenarios, coverage | Built; the Safari and Firefox checks didn't happen before release (see [verification debt](#verification-debt)) | 0.2.0 |
-| 9 follow-up | – | Small gaps against the mockup | Built; browser checks for its new checklist rows left | 0.2.1 (unreleased) |
-| 9 polish | – | Look and feel | Built; Safari and Firefox checks left | 0.3.0 (unreleased) |
-| 9.5 | – | Hostable runtime | Built; ships with 0.3.0 (the breaking changes fit a minor release) | 0.3.0 (unreleased) |
+| 9 follow-up | – | Small gaps against the mockup | Built; Chrome checks done, Safari and Firefox left | 0.3.0 |
+| 9 polish | – | Look and feel | Built; Chrome checks done, Safari and Firefox left | 0.3.0 |
+| 9.5 | – | Hostable runtime | Built; Docker image checked only by the release job | 0.3.0 |
+| 10a | – | Editing in the browser | Built; Chrome checks done, Safari and Firefox left | 0.4.0 |
+| 10b | – | File-format behaviours: pagination, rate limits, file downloads and uploads | Built; Chrome checks done, Safari and Firefox left | 0.4.0 |
+| 11 | – | Runtime controls: Serve toggle, network profiles, preview, route traffic, live sessions | Built; Chrome checks done, Safari and Firefox left | 0.5.0 |
+| 12 | – | Recording real responses, with personal data swapped for fakes | Built; Chrome checks done, Safari and Firefox left | 0.5.0 |
 
-Releases: 0.1.0 to 0.1.2 (2026-10-09) and 0.2.0 (2026-10-15, tag `mock_machina/v0.2.0`). `CHANGELOG.md` keeps new work under `[Unreleased]`. Renaming that heading to `[x.y.z] - <date>` on `main` makes the release workflow tag it.
+Releases: 0.1.0 to 0.1.2 (2026-10-09), 0.2.0 (2026-10-15), 0.3.0 (2026-12-24, tag `mock_machina/v0.3.0`) and 0.4.0 (2026-12-30, tag `mock_machina/v0.4.0`: Phases 10a and 10b). 0.2.1 was never cut: its work was merged together with the 0.3.0 polish and shipped in 0.3.0. `CHANGELOG.md` keeps new work under `[Unreleased]`. Renaming that heading to `[x.y.z] - <date>` on `main` makes the release workflow tag it.
 
 Scope and ordering came from an implementation plan artifact (`claude.ai/code/artifact/780af24a…`). It could no longer be read on 2026-12-23, so this playbook is now the only source of truth for scope and order.
 
@@ -2111,3 +2115,207 @@ All five were accepted as recommended on 2026-12-23.
 - **Exit:** the Docker image runs with hosted mode behind a TLS-handling proxy. Webhooks can't reach private addresses, the dashboard works over HTTPS with a Secure cookie, and limits and metrics behave as above. Everything is covered by Go tests under `-race`.
 - **Risk: the outbound policy breaks local setups.** H-1 keeps loopback unrestricted. The policy's error names the setting that allows the host.
 - **Risk: rate limits get in the way of load tests against the mock.** The limits are configurable, and a value of 0 turns them off.
+
+## Phase 10a: editing in the browser
+
+### Goal and scope
+
+Let the dashboard change the contract, not only look at it, without ever surprising the files people also edit by hand. Phase 10 was sized L, so it's split. 10a edits what the file format already has; 10b adds the behaviours the mockup shows that the format doesn't have yet (pagination, per-route rate limits, file responses with speeds and a size cap), each with its own schema decisions. 10a ships in 0.4.0.
+
+The three decisions from "Decisions to make before Phase 10" stand: the dashboard edits files only through the loader's writers with `lint` before every save, network profiles live in memory (Phase 11), and AI hands off to your assistant first (Phase 14).
+
+**In scope**
+
+- Edit a state: status, latency and jitter, fault, headers, body.
+- New state and New route, from a "New" menu in the top bar.
+- Edit a route's details (summary, contract status, owners, active state); delete a state or a route.
+- Edit a CRUD collection's items (memory only, like adding and deleting).
+- Edit `config.yaml` from Settings: proxy, seed, locale.
+- Import and Export dialogs.
+- Lint while typing, before anything is saved.
+- A JSON endpoint for each action, so scripts can do what the page does.
+
+**Out of scope**
+
+- New file-format fields (10b).
+- Editing schemas, rules, webhooks, streams and gRPC settings in the browser; they stay in your editor for now.
+- Undo. Your files are in git.
+
+### Decisions
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| P10-1 | How edits touch files | One key at a time. A new `config/edit.go` generalises `setActiveIn` and `replaceField`: replace or insert, and delete, a key inside a route or a state, re-encoding only that key's value. Everything else in the file stays byte for byte. Routes or states written on one line are refused with the message re-import uses | People's comments, ordering and layout survive; a reviewer sees a one-line diff |
+| P10-2 | Lint before save | Every edit builds the new file bytes, plus any body file, and loads the project through `overlayFS`. If the edited file gains problems, nothing is written and the dialog shows them; otherwise `WriteFileAtomic`, and hot reload does the rest | The same rule `add` and `add_state` follow; the mock never serves a broken file because of the dashboard |
+| P10-3 | Edits racing your editor | Each form carries the SHA-256 of the file when it was shown. A save is refused with "changed on disk since you opened this; reopen it" when the file differs | No silent overwrite of work done in an editor |
+| P10-4 | Hosted mode | Every editing action goes through `writable()`: 403 `hosted`, buttons hidden | A hosted mock's files come from a commit |
+| P10-5 | Bodies | Edited as JSON in a textarea. A body kept in a body file is edited in that file; a new body over 4 KB goes to one, as `add_state` does. Templated bodies stay text | Matches how the files are written by hand today |
+| P10-6 | Deleting | Removes the key's block. A route's last state can't be deleted; deleting the active state asks which one becomes active. Both need a confirm step | A route always loads; nothing disappears on one click |
+| P10-7 | `config.yaml` | Proxy, seed and locale are editable from Settings; host and ports are shown read-only with a restart note. Same splicer; the file is created when missing | Address changes already need a restart, and the reload says so |
+| P10-8 | Import | The import core moves from `internal/cli` to `config.ImportSpec`, called by the CLI and the dashboard. The dialog uploads a spec within `--max-body`, shows a dry run, then applies | One import, two front ends; `control` can't import `cli` |
+| P10-9 | Live lint | `POST …/check` with the dialog's form returns problems without writing; htmx sends it on input, 300 ms after typing stops | Errors show up while typing, from the same check the save uses |
+
+### Build order
+
+| # | Task | Done when | Status |
+| --- | --- | --- | --- |
+| 1 | This section and the status table | Reviewed with the plan | Done |
+| 2 | Edit engine: `EditState`, `EditRoute`, `DeleteState`, `DeleteRoute`, the overlay check and the file hash | Goldens show untouched lines identical around every kind of edit; one-line routes, stale hashes and edits that add a problem are refused | Done; `config/edit.go`. A state written on one line is rewritten whole, as a block; everything else is spliced a key at a time. Deleting a key takes the comment lines directly above it, except a comment that opens the file. An edit clears `generated: true`; a fault edit keeps `rate` and `after`; CRLF files stay CRLF |
+| 3 | Edit a state: dialog, live lint, `PATCH /__mockmachina/routes/{id}/states/{state}` | Saving writes the file and the next request serves the change; a lint error shows and nothing is written | Done; the form opens in `#editor`, outside `#app`, sends only the fields that changed, and carries the file hash. Live lint is a dry run on input. Checked in headless Chrome against a copy of the storefront: a two-line diff, the next request served the change |
+| 4 | New state and New route: "New" menu, dialogs, `POST` endpoints; `NewState` gains jitter and fault | Both write lint-clean files that load | Done; a "New" menu in the top bar and a "New state" button on each pane; `AddOptions.DryRun` and `AddStateWith` give both dialogs live lint; `POST /__mockmachina/routes` and `POST /__mockmachina/routes/{id}/states` (with `?dry_run=1`) |
+| 5 | Route details and deleting, with confirmation | The last state can't be deleted; deleting the active state picks a new one | Done; an Edit details dialog (summary, contract status, owners, active state), Delete state with a successor picked for the active state, Delete route in the details dialog. A file left with no routes is removed. Found on the way: the check before saving now compares the whole project's problems before and after, so deleting a route or state a scenario names is refused |
+| 6 | Collection items: `Memory.UpdateItem`, an Edit action on Data, `PUT /__mockmachina/collections/{name}/{id}` | Same rules as PUT on the CRUD route | Done; `collection.replace` is shared with PUT and PATCH on the CRUD route. Memory only, so the save sends the page back to the collection instead of waiting for a file reload |
+| 7 | Settings editing: `config.SetConfig` | `config.yaml` changes by one line; host and ports stay read-only | Done; `config/configedit.go` with the same splicer, hash check and project-wide problem check, creating `config.yaml` when missing. The form says the proxy and locale apply on reload and a seed on restart, and that `--proxy` and `--seed` win. `PATCH /__mockmachina/config` |
+| 8 | Import and Export dialogs; `config.ImportSpec` shared with the CLI | The `import` tests still pass; a dry run changes nothing | Done; the shared core is a new `internal/importer` package instead of `config.ImportSpec`, because importing reads specs with `openapi`, which sits above `config` in the package map. The CLI prints from its report, byte for byte as before. The dialog previews, then imports; Export adds Postman collection and environment downloads. `POST /__mockmachina/import` |
+| 9 | Docs, checklist rows, changelog | `dashboard.md` explains the guarantees; `control-api.md` lists every endpoint | Done; an "Editing" section in `dashboard.md` with the three guarantees and a table of actions, an "Editing files" section in `control-api.md`, checklist rows 30–38, and the changelog |
+| 10 | Browser run in Chrome: light, dark, 390 px | Every new row ticked; what it finds is fixed | Done; rows 30–38 pass in headless Chrome against a storefront copy (light, dark, 390 px, and `--hosted`). Two fixes came out of it: saves that make the page reload (Settings, Save current states) now also show a toast outside `#app`, so the confirmation survives the reload; and the live stream closes on `pagehide`, since pages kept in the back/forward cache held their streams open until the browser's six connections per host were used up and requests queued |
+
+### Tests, exit criteria and risks
+
+- **Exit:** against a copy of the storefront example, every edit leaves a minimal git diff, survives a reload, and is served on the next request; an invalid edit changes nothing; a file changed behind a form is never overwritten; hosted mode refuses every edit.
+- **Risk: splicing breaks unusual YAML.** Anchors, aliases, multi-document files and one-line routes are refused with a message rather than edited. Goldens cover comments, blank lines, CRLF line endings and both block and flow bodies.
+- **Risk: two dashboards editing the same file.** The hash check (P10-3) turns the second save into a "reopen it" message.
+
+## Phase 10b: behaviours in the file format
+
+### Goal and scope
+
+Give the file format the behaviours the mockup's routes pane offers and real apps need screens for: lists that page, routes that rate-limit, files that download slowly or break off, and uploads that are too big, the wrong type or slow. Each is a few lines of YAML, works without the dashboard, and can be switched on from the dashboard through the 10a editor. Ships with 10a in 0.4.0. Decisions accepted on 2026-12-29. New keys follow the format's camelCase (`idField`, `validateRequest`).
+
+**In scope**
+
+- `paginate:` on a route: cursor or page-number style, sliced from the state's JSON array or the CRUD collection.
+- `rateLimit:` on a route: a fixed window per client, token or everyone, answering 429.
+- File downloads: real content types, `download:` filenames, a `speed:` on the state, and a cut-off point for the truncated fault.
+- Uploads: `request.upload` with a size limit and accepted types, checked before rules; `uploadSpeed:` to read an upload slowly or stall it.
+- The routes pane: "Add behaviour" (Pagination, Rate limit) and File response and Upload panels, editing through `config/edit.go`.
+- JSON schema, lint rules, OpenAPI export, docs.
+
+**Out of scope**
+
+- A `{{#repeat}}` template block (P10b-1 makes it unnecessary for paging).
+- Network profiles for the whole mock (Phase 11).
+- Rate limits shared across routes (the server-wide `--rate` from 0.3.0 covers the whole mock).
+
+### Decisions
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| P10b-1 | Where paged items come from | Pages are sliced from the array the state already returns (the body itself, or the array field named by `items:`, defaulting to the body's only array field) or from the CRUD collection. `total: N` repeats the sample items until there are N, numbering a string or number `id` field so ids stay unique. Only 2xx JSON responses are paged; other states pass through | No new template language; a two-item sample becomes a 137-item list |
+| P10b-2 | Paging styles | `style: cursor` (default): `?cursor=` in, the page wrapped as `{"items": […], "nextCursor": "…"}` when the body was a bare array, or `nextCursor` set beside the array field when it was an object; the cursor is an opaque base64 offset, `null` on the last page. `style: page`: `?page=` and `?perPage=` (names overridable with `params:`), `X-Total-Count` and a `Link` header with `next` and `last`; the body keeps its shape. `size:` is the page size (default 20, at most 1000); a bad cursor or page answers 400 | The two styles the mockup offers, matching common APIs |
+| P10b-3 | Rate limit | `rateLimit: {limit: 60, per: 1m, by: client \| token \| all, state: <name>}`. A fixed window counted per route, on the mock's clock. Over the limit: 429 with `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset`, and the named state's body if `state:` is set, otherwise `{"error": "rate_limited"}`. Every answer under the limit carries the headers too. `client` is the client address as the server-wide limiter sees it (trusting `--trusted-proxy`); `token` is the `Authorization` header, falling back to the client. Reset data resets the counters | The app's 429 screen and backoff become testable per route; pins, scenarios and `X-Mock-State` still win, so a QA can force the limited state |
+| P10b-4 | File downloads | Body files get content types from a fixed table (pdf, png, jpg, gif, webp, svg, csv, zip, mp4, mp3 and today's four) and `octet-stream` otherwise, kept fixed so answers don't depend on the OS. `download: invoice-{{path.id}}.pdf` on the route adds `Content-Disposition: attachment` (templated). `speed: 200KB/s` on a state sends the body at that rate (on the mock's clock, after latency). `fault: {type: truncated, at: 70%}` cuts the body at that point (default 50%, today's behaviour). Body files over 50 MB are a lint problem | A slow or broken download is one more state; the speed lives where latency lives |
+| P10b-5 | Uploads | `request: {upload: {max: 5MB, types: [image/png, image/jpeg], field: file}}` on a route checks multipart and raw uploads before rules: over `max` answers 413 `too_large`, a type not listed answers 415 `wrong_type` (by the part's or request's `Content-Type`, then the file's first bytes). `uploadSpeed: 400KB/s \| stall` on a state reads the request slowly, or reads 60% of it and drops the connection | The app's upload error screens are reachable with real files, and a slow upload can be shown |
+| P10b-6 | Precedence | The rate limit, then state selection (pins, `X-Mock-State`, scenarios, rules), then reading the body at the state's `uploadSpeed` and checking it against `request.upload` (a 413 or 415 answers instead of the state), then pagination on the chosen state's body, then speed and faults while writing. Revised in step 6: the body is read after the state is picked, so a state can set how fast it's read | Each behaviour sits where a real server would apply it |
+| P10b-7 | Dashboard | The Response tab gains "Add behaviour: Pagination, Rate limit" panels on the route and a File response or Upload panel when the route has one; each saves through the 10a editor (one key at a time, checked first, hash-guarded) with `PATCH …/routes/{id}` and `…/states/{state}` gaining `paginate`, `rateLimit`, `download`, `upload`, `speed` and `uploadSpeed` | No second way to edit files |
+
+### Build order
+
+| # | Task | Done when | Status |
+| --- | --- | --- | --- |
+| 1 | This section and the status table | Decisions accepted | Done |
+| 2 | Model, loader, JSON schema and lint for all six keys | Fixtures load; each bad value is a lint problem with a line number; the schema validates the examples | Done; `model/behavior.go` and `config/behavior.go` (US spelling in code, as lint wants). `paginate: true` is the cursor default. Sizes read 5MB as 5,000,000 bytes and 5MiB as 5,242,880; speeds have a 1KB/s floor. The content-type table moved here from step 5, since the loader sets it. Body files over 50 MB are a problem |
+| 3 | Pagination in the server, for state bodies and CRUD lists | Table tests for both styles, `total`, the last page, bad cursors and non-JSON states | Done; `server/paginate.go`. Object bodies keep their key order. A body with no array, or with two arrays and no `items:`, is served whole. `total` copies continue numbered ids (`u_2` → `u_3`, `ord_0099` → `ord_0100`, `9` → `10`) and give other ids a copy number (`alpha-2`). A CRUD list no longer filters by the paging parameters. CORS now exposes the paging, rate-limit and download headers |
+| 4 | Per-route rate limits | Clock-driven tests: the window, `by:`, headers, `state:`, pins winning, Reset clearing counters | Done; `server/ratelimit.go`, counters in `Memory` (cleared by Reset). A state named by `X-Mock-State`, `?__state=`, a pin or a scenario skips the limit and isn't counted, so the limited state itself can be forced. `by: client` uses the same client address as `--rate` (honouring `--trusted-proxy`). Limited requests show in Traffic with the reason `rate limit` |
+| 5 | Downloads: content types, `download:`, `speed:`, truncated `at:` | A 184 KB file at 200 KB/s takes ~0.9 s on the fake clock; the cut-off lands at the byte; `curl -OJ` saves the named file | Done; `server/download.go`. The file name is a template, sent only on 2xx answers through `mime.FormatMediaType`, with slashes and control characters replaced. A slow body goes out a tenth of a second's worth at a time, with `Content-Length` so apps can show progress, and stops when the client leaves. A truncated fault honours both `at` and `speed`. The `curl -OJ` check moves to the example run (step 9) |
+| 6 | Uploads: `request.upload`, `uploadSpeed:` | 413 and 415 before rules; a stall drops the connection at 60% | Done; `server/upload.go`. `--max-body` no longer reads a body of known length up front (oversize and chunked bodies are handled as before), so the route reads it at the state's pace; every route still reads the whole body before answering. Multipart file parts (or the field named) and raw bodies are checked; a declared type of `application/octet-stream` or none is sniffed. A stall reads 60%, holds 5 s and resets the connection. Checked over a real connection: 600 KB at 200 KB/s took 3.2 s |
+| 7 | OpenAPI export and import: paging parameters and headers, 429 responses, binary and multipart content | Export lints; a round trip keeps the behaviours as `x-mockmachina-*` extensions | Done; `openapi/behavior.go`. The keys ride in each operation's `x-mockmachina` block, like rules and owners. Plain OpenAPI gets the paging query parameters, `X-Total-Count` and `Link`, `X-RateLimit-*` and `Retry-After`, a 429 response (marked so import doesn't make a state of it), `Content-Disposition`, a binary schema for file states, and a `multipart/form-data` body with the accepted types. Import drops the paging parameters paginate implies. As before, `mockmachina import` writes the contract, not behaviours, into YAML |
+| 8 | Dashboard panels and the editing endpoints for the new keys | Each panel writes a one-key diff and the next request behaves | Done; Edit details gains a Behaviours section (pagination, rate limit, download name, and uploads on routes that take a body), open when the route has one; the state editor gains download and upload speeds. The routes pane shows a one-line summary, like "Rate limit 5 per 1m by client · Uploads up to 5MB of image/png". `PATCH …/routes/{id}` takes `paginate`, `rateLimit`, `download` and `upload` (null removes), and `PATCH …/states/{state}` takes `speed` and `uploadSpeed`. Written through 10a's engine, so each is a one-key diff, checked first and hash-guarded |
+| 9 | Example: storefront gains a paged list, a rate-limited route, an invoice download and an avatar upload | `mockmachina lint` is clean; the Flutter example still passes | Done; `GET /orders` pages by cursor (5 a page, 23 orders), `GET /products` allows 30 requests a minute and answers with its `too_many` state, `GET /orders/{id}/invoice.pdf` downloads a real one-page PDF (with `slow_download` and `cut_off` states), and `POST /me/avatar` takes a PNG or JPEG photo up to 2MB (with `slow_upload` and `stalled`). Checked with curl on a copy: `curl -OJ` saved `invoice-o_1001.pdf`; a GIF got 415; 2.1 MB got the route's 413 once `--max-body` allowed it, and the server-wide 413 before. Found on the way: paged items are now written compact, so copies and file items read alike. Lint clean; the Flutter example's 11 tests pass |
+| 10 | Docs (`file-format.md`, `dashboard.md`), checklist rows, changelog; Chrome run in light, dark and 390 px | Every new row ticked | Done; a section per behaviour in `file-format.md` (each example is loaded by the docs test), the storefront README, `dashboard.md`, `control-api.md`, checklist rows 39–43 and the changelog. Rows 39–43 pass in headless Chrome against a storefront copy, with git diffs of one line per save. Fixed on the way: form fields in the editor dialogs now fill their column and shrink with it; before, selects overlapped the next field, and at 390 px inputs, the owners fields included, spilled out of the dialog |
+
+### Tests, exit criteria and risks
+
+- **Exit:** each behaviour is reachable from YAML alone and from the dashboard; `curl` shows the documented headers; lint catches every bad value; existing projects load and answer byte for byte as before.
+- **Risk: slow writes tie up the server.** Speeds and stalls run on the request's context and the mock's clock; a client that goes away ends them, and tests use the fake clock instead of sleeping.
+- **Risk: paging changes existing answers.** It only applies to routes that say `paginate:`; golden tests guard the rest.
+
+## Phase 11: runtime controls
+
+### Goal and scope
+
+Let a running mock be steered from the dashboard without touching files: which routes go to the real backend, how bad the network is, and what's happening on each route right now. Decisions accepted on 2026-12-30. Ships in 0.5.0 with Phase 12.
+
+**In scope**
+
+- A Serve toggle per HTTP route (By status, Mock, Real backend), in memory, and `serve: auto` in the file format.
+- Network profiles (Normal, Slow 3G, Flaky, Offline), from a top-bar selector, `X-Mock-Network` per request, and `network:` in scenarios.
+- A rendered preview of any state, with a seed and a locale, that has no side effects.
+- "Traffic for this route" on the route pane.
+- A live view of open WebSocket and SSE sessions.
+
+**Out of scope**
+
+- Try it for WebSocket and gRPC (connect, send, call): later.
+- A controllable clock: dropped with the simulators.
+
+### Decisions
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| P11-1 | Serve toggle | In memory, like pins: it lasts until you switch back, reset or restart, and files don't change. "Make default" writes `serve:` through the 10a editor. `serve: auto` joins the file format: routes whose contract status is `implemented` go to the real backend, others are mocked. With no backend set (`proxy`), the toggle is disabled with a note. A request asking for a state (`X-Mock-State`, `?__state=`) or a scenario still gets the mock, as `serve: proxy` already does | Same model as pins, so `git status` stays clean; `auto` is the mockup's default and follows the contract |
+| P11-2 | Network profiles | Normal: as the states say. Slow 3G: adds 400ms ± 200ms and sends at 50KB/s. Flaky: adds 0–1.5s and resets 1 in 10 connections. Offline: resets every connection. Seeded, so runs repeat. They apply to mock and proxied answers, never to the dashboard or control API. The selector sets the mock-wide profile in memory (reset puts back Normal); `X-Mock-Network: slow` picks one for a request; a scenario's `network:` applies with it, and "Save current states" saves it | Covers the mockup's three plus offline; per-request headers let a test pick one without touching shared state |
+| P11-3 | Preview | `GET /__mockmachina/routes/{id}/states/{state}/preview?seed=&locale=` renders the state's headers and body with templates filled from a sample request (the route's `examples`, a sample body from the request schema). It doesn't count a call, set variables, fire webhooks or mark coverage | The mockup's "same seed, same data" panel, safe to open any number of times |
+| P11-4 | Route traffic | The route pane lists that route's latest requests from the history and follows new ones over the existing live stream, filtered by route | No new storage; the same rows as Traffic |
+| P11-5 | Live sessions | The server keeps open WebSocket and SSE sessions (route, state, opened, client, messages in and out, the last 20 messages) in memory; `GET /__mockmachina/sessions`, and a Sessions section on stream routes that updates live | What the app's socket is doing, while it does it |
+
+### Build order
+
+| # | Task | Done when | Status |
+| --- | --- | --- | --- |
+| 1 | This section and the status table | Decisions accepted | Done |
+| 2 | `serve: auto` and the runtime Serve override (`Memory`, `PUT`/`DELETE /__mockmachina/routes/{id}/serve`), honoured by the server | Table tests: each mode, auto by status, a state header still mocks, reset clears | Done; `Route.FromBackend(override)` decides; proxy and auto are refused with 409 `no_backend` when there's none (the `--proxy` flag, else `config.yaml`'s `proxy`). The routes JSON gains `serve` for HTTP routes. Also fixed a flaky WebSocket test that gave up after 20 messages while timer pushes queued |
+| 3 | Serve toggle on the route pane, Make default | One-key diff on Make default; disabled without a backend | Done; By status, Mock and Real backend under the owners line, a note saying where requests go, and, while overridden, "Back to the file's …" and "Make … the default" (`RouteEdit.Serve`; `mock` removes the key) |
+| 4 | Network profiles in the server, `X-Mock-Network`, `PUT /__mockmachina/network`, scenarios' `network:` | Seeded tests for each profile; the control API and dashboard unaffected | Done; `server/network.go`. A request's profile is `X-Mock-Network`, then its `X-Mock-Scenario`'s network, then the mock-wide one; an unknown name answers 400 `unknown_network`. Slow caps the body at 50KB/s alongside a state's own `speed` (the slower wins) and paces proxied answers too; streams get the delay and drops, not the cap. A scenario can now be network-only; applying one sets its network (normal when it has none). Traffic records the profile. `GET`/`PUT /__mockmachina/network`. gRPC isn't affected yet |
+| 5 | Network selector in the top bar; Save current states saves it; Settings shows it | Selecting Slow 3G slows the next request; a saved scenario carries it | Done; the selector posts on change and answers with a toast saying what the profile does, so the page doesn't reload. Save current states writes `network:` when it isn't normal, and saves with only a network when nothing is pinned. Settings lists the profile. The top bar's backend pill now also honours `--proxy` |
+| 6 | Preview endpoint and panel | No call, variable, webhook or coverage change after previews; same seed gives the same body | Done; `server.PreviewState` fills templates from a sample request (the route's `examples`, or the parameter's name), and `GET /__mockmachina/routes/{id}/states/{state}/preview?seed=&locale=` serves it; the seed defaults to the mock's. On the Response tab, templated states get a "Preview with templates filled in" panel with seed and locale, loaded when opened and on each change |
+| 7 | Traffic for this route | Golden; new requests appear live | Done; the pane lists the route's last 20 requests and takes new ones from the page's live stream. Rows carry `data-route`, and `app.js` drops other routes' rows for a list with `data-route`, so moving between routes needs no new stream. The live check is in the Chrome run (step 9) |
+| 8 | Live sessions: tracking, `GET sessions`, the Sessions section | A WebSocket test sees its messages listed; closing removes the session | Done; `server/sessions.go` keeps open WebSocket and SSE connections in `Memory` (reset leaves them: they're connections, not settings), recording what the mock sends and, for WebSockets, what the app sends, the last 20 messages each cut to 4 KB. `GET /__mockmachina/sessions?route=`. Stream routes get a Live sessions section that refreshes every 2 seconds |
+| 9 | Docs, checklist rows, changelog; Chrome run in light, dark and 390 px | Every new row ticked | Done, apart from the changelog, which waits until 0.4.0 is cut so the entries land under 0.5.0. Docs in `scenarios.md` (Bad networks), `file-format.md`, `control-api.md` and `dashboard.md`; checklist rows 44–49 pass in headless Chrome against a storefront copy with a real backend (Python's http.server), at 1280 and 390 px, light and dark. The storefront's `bad-network-day` uses `network: slow`. Followed up: gRPC calls now take network profiles too (a drop answers `UNAVAILABLE`), and the top bar fits one row at 1280 px with a backend set (the search box shrinks first, the backend pill shows just the host, and the address pill hides below 1200 px); at 1024 px it wraps |
+
+### Tests, exit criteria and risks
+
+- **Exit:** every control works from the dashboard and the control API, changes nothing on disk unless asked (Make default), and reset puts everything back.
+- **Risk: profiles hurting the dashboard.** They apply in the route handler only; the control API and dashboard are served before it.
+- **Risk: sessions growing without bound.** Closed sessions are dropped; each keeps at most 20 messages, each cut to 4 KB.
+
+## Phase 12: recording real responses
+
+### Goal and scope
+
+Turn what the real backend actually answers into states, so a contract fills itself from reality instead of guesswork, without ever writing anyone's personal data into the repository. Decisions accepted on 2026-12-30. Ships in 0.5.0.
+
+**In scope**
+
+- "Record real responses" on Traffic, and `POST`/`DELETE /__mockmachina/recording`.
+- Recordings of proxied answers, with personal data swapped for fakes as they're captured.
+- "Save as state" (or New route when no route matches), through the add-state and add-route writers.
+
+**Out of scope**
+
+- Recording straight to files, and a `start --record` flag: later, if wanted.
+- Recording WebSocket, SSE and gRPC traffic.
+
+### Decisions
+
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| P12-1 | How recordings become states | While recording, the last 50 proxied answers are kept in memory (status, headers, body up to 1 MB, the matching route if any). Each has "Save as state", which adds a state through `AddStateWith` (lint-checked, a big body to a body file), or New route when none matched. Nothing is written without a click | Reviewed, deliberate additions; the files stay the source of truth |
+| P12-2 | Personal data | Always swapped as an answer is captured, with no switch to turn it off: emails, phone numbers, card numbers (by Luhn), JWTs, long tokens, and the values of fields named like `password`, `token`, `secret`, `apiKey` become seeded fakes; `Set-Cookie`, `Authorization` and similar headers are dropped. Each recording lists what was swapped. Raw values are never kept, not even in memory | A recording can be committed safely; there's no way to leak by forgetting a setting |
+| P12-3 | State names | Suggested from the status (`recorded`, `recorded_404`), editable in the dialog; taken names are refused by the writer | Readable defaults, no surprises |
+
+### Build order
+
+| # | Task | Done when | Status |
+| --- | --- | --- | --- |
+| 1 | This section | Decisions accepted | Done |
+| 2 | `internal/scrub`: swap personal data in JSON and text bodies and headers, reporting each swap | Table tests for every kind, nested and in arrays; same seed, same fakes; nothing else changes | Done; no seed needed: fakes are numbered in the order values are found, and the same value always gets the same fake within a recording (`user1@example.com`, `+1 555 0101`, the test card `4242424242424242`, a fake JWT, `tok_fake_…`, `secret_N`). JSON keeps its key order; swaps report the JSON path. Cards need the Luhn check; UUIDs, IP addresses, dates and JSON numbers are left alone. Credential headers are dropped |
+| 3 | Recorder: capture proxied answers while on, scrubbed, in a ring of 50; `POST`/`DELETE recording`, `GET recordings` | Raw values never stored; the ring drops the oldest | Done; `server/record.go` copies each backend answer in the reverse proxy's `ModifyResponse` (the app still gets it byte for byte), unzips gzip for the copy, scrubs body and headers, and keeps the result in `Memory`; a body over 1 MB is marked too big. The matching route rides in the request's context. Reset stops recording and clears the recordings, like the request history. Starting needs a backend (409 `no_backend`) |
+| 4 | Save as state and New route from a recording (`POST /__mockmachina/recordings/{n}/save`) | The state lints clean and serves the recorded answer | Done; through `AddStateWith`, or `AddRoute` when no route matched, so both are lint-checked. The state keeps the status (unless 200), the scrubbed JSON body and descriptive headers (Cache-Control, ETag, Location, Retry-After and the like). The name defaults to `recorded` (`recorded_404` for other statuses, numbered when taken). A new route's path turns id-like segments into parameters (`/orders/o_1001` → `/orders/{id}`; `v2` stays). Only JSON bodies, or none, can be saved for now (422 `not_json`) |
+| 5 | Traffic: Record button, recordings panel with what was swapped, the Save dialog | Golden; a save writes a one-state diff | Done; the panel shows only when there's a backend, refreshes every 2 seconds while recording, lists each recording's route (or "no route"), size and what was swapped (by JSON path), and marks saved ones. Save as state opens a dialog with the suggested name, the swap list, and the route or new path it will write; saving answers with a toast and refreshes the panel. A Lucide `circle-dot` icon was added to the sprite |
+| 6 | Docs, checklist rows, changelog; Chrome run | Every new row ticked | Done; `dashboard.md` has "Recording real responses" with what's swapped and, plainly, what isn't caught; `control-api.md` lists the endpoints; checklist rows 50–53; the changelog. Rows 50–53 pass in headless Chrome against a storefront copy with Python's http.server as the backend. Saving an answer that doesn't match the route's response schema is refused with lint's message in the dialog, as it should be |
+
+### Tests, exit criteria and risks
+
+- **Exit:** recording a real backend and saving its answers gives lint-clean states with no personal data in them.
+- **Risk: a kind of personal data the scrubber misses.** The swap list is shown before every save, the patterns are tested against a corpus of realistic payloads, and the docs say plainly what is and isn't caught.

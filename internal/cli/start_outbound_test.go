@@ -141,7 +141,7 @@ func TestStart_ListensOnPORT(t *testing.T) {
 	if code != http.StatusOK || !strings.Contains(body, `"status":"ok"`) {
 		t.Errorf("healthz on $PORT = %d %s", code, body)
 	}
-	if _, body := get(t, "http://127.0.0.1:"+port+"/__mockmachina/ui/settings", ""); !strings.Contains(body, `<span class="meta">PORT</span>`) {
+	if _, body := get(t, "http://127.0.0.1:"+port+"/__mockmachina/ui/settings", ""); !strings.Contains(body, `<span class="from">PORT</span>`) {
 		t.Error("Settings doesn't say the port came from PORT")
 	}
 }
@@ -170,8 +170,8 @@ func TestStart_Hosted(t *testing.T) {
 	}()
 	_, body := get(t, "http://127.0.0.1:"+port+"/__mockmachina/ui/settings", "")
 	for _, want := range []string{
-		`<dt>Hosted mode</dt><dd><code>on</code> <span class="meta">MOCKMACHINA_HOSTED</span>`,
-		`<dt>Outbound requests</dt><dd><code>public addresses only</code> <span class="meta">hosted</span>`,
+		`<code>on</code><span class="from">MOCKMACHINA_HOSTED</span>`,
+		`<code>public addresses only</code><span class="from">hosted</span>`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("settings missing %q", want)

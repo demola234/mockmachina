@@ -17,15 +17,17 @@ There's nothing to install and nothing to configure. The page is part of the `mo
 | View | What it shows | What you can change |
 | --- | --- | --- |
 | Overview | Routes and pins, requests and errors since start or reset, states served, the applied scenario, the newest requests, routes by contract status | Show only errors in the newest requests; each card and status links to its view |
-| Routes | Every route by resource, with the state it's serving; one route's owners and call count, and for any of its states the response, the rules that pick it, its webhooks and a curl command that works | Look at any state, pin one, remove a pin, or make the pinned state the file's default |
-| Traffic | Every request as it arrives: time, method, path, state, why that state, status and duration | Filter by errors, real backend or webhooks; pause; clear the view |
-| Data | Each CRUD collection, its endpoints and seed file, and its items as a table | Add an item, delete an item; reset data and counters |
+| Routes | Every route by resource, with the state it's serving; one route's owners and call count, its latest requests as they happen, open WebSocket and SSE sessions with their messages, and for any of its states the response, a preview with templates filled in, the rules that pick it, its webhooks and a curl command that works | Look at any state, pin one, remove a pin, or make the pinned state the file's default; serve the route from the mock or the real backend; edit a state, add a route or a state, edit a route's details, delete a state or a route ([editing](#editing)) |
+| Traffic | Every request as it arrives: time, method, path, state, why that state, status and duration; with a backend set, the answers it recorded from it | Filter by errors, real backend or webhooks; pause; clear the view; [record real responses](#recording-real-responses) and save them as states |
+| Data | Each CRUD collection, its endpoints and seed file, and its items as a table | Add, edit and delete items; reset data and counters |
 | Scenarios | Each scenario's routes and states, which one is applied, and commands to use it from a test | Apply a scenario; save the current pins as a new scenario |
 | Coverage | States seen, error states seen, states never seen, routes fully covered, and each route's states | Serve a state nobody has seen, or the next one in order; copy a QA checklist of the gaps; reset and start again |
 | API docs | Swagger UI for the current routes, at `/__mockmachina/docs/`, and the OpenAPI file at `/__mockmachina/openapi.yaml` | Nothing; both follow your files as they change |
-| Settings | What the mock runs with (address, real backend, seed, locale, headers, validation, how the control token is set) and where each value came from | The dashboard's theme. Everything else is a `start` flag or `config.yaml`; the token's value is never shown |
+| Settings | What the mock runs with (address, real backend, seed, locale, headers, validation, how the control token is set) and where each value came from | The dashboard's theme, and `config.yaml`'s proxy, seed and locale. Host and ports stay in the file, since moving needs a restart; the token's value is never shown |
 
-Everything else stays in your files. The dashboard can't edit routes, states or bodies.
+The top bar's **Network** selector makes every answer arrive [as on a slow, flaky or missing connection](scenarios.md#bad-networks), until you switch back or reset; **Save current states** keeps it in the scenario. Its **New** menu adds a route or a state, or opens **Import / Export**: preview and import an OpenAPI, Swagger or Postman file as `mockmachina import` would, or download the routes as OpenAPI or a Postman collection and environment.
+
+Rules, webhooks, streams, gRPC settings and schemas aren't editable here yet; they stay in your editor.
 
 **Looking and pinning.** Clicking a state on Routes only shows it: its response, the rules that pick it and its webhooks, in tabs. The mock keeps answering as before. "Pin …" makes the route answer with that state until you remove the pin, reset, or stop the server; a dot marks the state the route is serving now. Grey states on Coverage still pin when clicked, since serving them is the point there.
 
@@ -38,11 +40,57 @@ Everything else stays in your files. The dashboard can't edit routes, states or 
 
 **Adding items.** "Add an item" on Data takes the JSON your app would POST, and follows the same rules: a missing id is filled in, and a duplicate id is refused. It changes memory only, never `data/`.
 
+**Serve.** HTTP routes have **By status**, **Mock** and **Real backend** under their owners. The choice lasts until you switch back, reset or stop the mock, like a pin; **Make … the default** writes `serve:` to the file. By status sends routes whose contract is `implemented` to the real backend. Without a backend (`proxy` in `config.yaml`, or `--proxy`) only Mock is offered.
+
+**Preview.** A state with `{{ }}` templates has **Preview with templates filled in** on its Response tab: the body as a request would get it, from a seed and a locale you can change. The same seed always gives the same data, and a preview doesn't count as a request.
+
 **Reset** removes every pin and the applied scenario, and clears call counts, variables, CRUD collections, the request history and coverage. The page reloads with everything back to how the mock started.
 
 **Hot reloads.** Save a routes or scenario file and the page updates by itself. Pins survive the reload.
 
+## Editing
+
+The dashboard changes your files the way a careful person would:
+
+- **One key at a time.** Saving a state's status changes the `status:` line and nothing else. Comments, blank lines and the order of everything you didn't touch stay exactly as they were, so the git diff is the change you made. Only the fields you changed in a form are written: an untouched body keeps its formatting. A state written on one line, like `empty: { status: 204 }`, is rewritten as a block when you edit it.
+- **Checked before it's written.** Every save loads the whole project with the change first. If it would give any file a problem (a status that isn't one, a latency over a minute, a scenario naming a state you're deleting), nothing is written and the dialog shows the problems. The dialogs check as you type, too.
+- **Never over your editor.** A dialog remembers the file as it was when it opened. If the file changes on disk before you save, from your editor or another dashboard, the save is refused with "changed on disk since you opened it; reopen it".
+
+What you can do, all from the Routes page unless it says otherwise:
+
+| Action | Where | What it writes |
+| --- | --- | --- |
+| Edit a state | **Edit** on the Response tab | Its status, latency and jitter, fault, download and upload speeds, headers and JSON body. A body kept in its own file is written there. Editing a state removes `generated: true`, since a person has now looked at it |
+| Add a state | **New state** next to the states, or the **New** menu | A new state after the route's last one, as `mockmachina add` would |
+| Add a route | **New** menu | A new route in `routes/<resource>.yaml` |
+| Edit a route's details | **Edit details** in the pane's header | Its summary, contract status, owners and active state, and under **Behaviours** its [pagination, rate limit, download name and upload checks](file-format.md#pages). The pane shows the behaviours a route has in one line under its owners |
+| Delete a state | The bin next to **Edit** | The state's lines and the comment lines just above it. A route keeps at least one state; deleting the active state asks which one takes over |
+| Delete a route | **Edit details**, then **Delete this route** | The route's lines; a file left with no routes is removed |
+| Edit a collection item | **Edit** on a row on Data | Memory only, as `PUT` on the collection's route would; `data/` doesn't change |
+| Edit `config.yaml` | Settings | The proxy, seed and locale. The proxy and locale apply as soon as the mock reloads; a new seed applies on restart; `--proxy` and `--seed` flags win over the file |
+
+The mock reloads the file you saved, as it does after any edit, and the page follows. In [hosted mode](hosting.md#hosted-mode) none of this is offered: a hosted mock's files come from a deployed commit.
+
 ![The Traffic view: requests with their state, why it was picked, status and duration](images/dashboard-traffic.png)
+
+## Recording real responses
+
+With a real backend set (`proxy` in `config.yaml`, or `--proxy`), Traffic has **Record real responses**. While it's on, every answer that comes from the backend (routes served from it, and paths no route covers) is kept, up to the last 50, until you stop, reset or restart. Nothing is written until you press **Save as state** on one: it becomes a state of the route it matched, or a new route when none did, with id-like path segments turned into parameters (`/orders/o_1001` becomes `/orders/{id}`). Like every edit, it's checked by lint first. For now only answers with a JSON body, or none, can be saved.
+
+**Personal data never reaches memory, let alone your files.** Each answer is scrubbed as it's captured, and the raw values aren't kept anywhere. There's no switch to turn this off.
+
+| Swapped for a fake | Example | Becomes |
+| --- | --- | --- |
+| Email addresses | `amaka@gmail.com` | `user1@example.com` |
+| Phone numbers (9 to 15 digits, with a `+` or separators) | `+234 803 555 0142` | `+1 555 0101` |
+| Card numbers that pass the Luhn check | `4111 1111 1111 1111` | `4242424242424242` |
+| JWTs | `eyJhbGci…` | a fake JWT |
+| Long tokens (32 or more letters and digits) | `sk_live_…` | `tok_fake_1_…` |
+| Any value under a field named like a secret: `password`, `token`, `secret`, `apiKey`, `credential`, `pin`, `cvv`, `ssn`, `otp` | `"accessToken": "abc"` | `"accessToken": "secret_1"` |
+
+`Set-Cookie`, `Cookie`, `Authorization`, `X-Api-Key` and similar headers are dropped. The same value always gets the same fake within one answer, so an id that appears twice still matches. Each recording lists what was swapped, by JSON path, before you save it.
+
+**What it doesn't catch.** Names, street addresses, dates of birth, national ID numbers in formats it doesn't know, free text that describes a person, and personal data inside images or other binary bodies. UUIDs, IP addresses, dates and JSON numbers are left as they are. Read a recording before you commit it, as you would any change.
 
 ## Keyboard
 

@@ -39,6 +39,8 @@ const (
 	ReasonRandom     Reason = "random"
 	ReasonControl    Reason = "control"
 	ReasonScenario   Reason = "scenario"
+	// ReasonRateLimit is a request over its route's rateLimit.
+	ReasonRateLimit Reason = "rate limit"
 )
 
 type Problem string
@@ -51,6 +53,11 @@ const (
 	ProblemInvalidRequest  Problem = "invalid request"
 	ProblemUnknownScenario Problem = "unknown scenario"
 	ProblemHTMLRefused     Problem = "HTML refused in hosted mode"
+	ProblemBadPage         Problem = "page that can't exist"
+	ProblemUploadRefused   Problem = "upload refused"
+	ProblemUploadStalled   Problem = "upload stalled on purpose"
+	ProblemUnknownNetwork  Problem = "unknown network profile"
+	ProblemNetworkDropped  Problem = "dropped by the network profile"
 )
 
 type Request struct {
@@ -69,6 +76,8 @@ type Request struct {
 	Webhook    bool
 	GRPCCode   string
 	Duration   time.Duration
+	// Network is the profile the request went through, when not normal.
+	Network model.Network
 }
 
 type Options struct {
@@ -91,8 +100,12 @@ type Options struct {
 	// one, by sniffing. A hosted mock refuses them, so its public URL can't
 	// host a phishing page.
 	RefuseHTML bool
+	// Client names the client a request comes from, for rateLimit's by:
+	// client. It defaults to the connection's IP address.
+	Client func(*http.Request) string
 
 	scenarios scenarios
+	networks  map[string]model.Network
 	webhooks  *http.Client
 }
 
@@ -119,7 +132,7 @@ func New(p *model.Project, opts Options) (http.Handler, error) {
 	if opts.Memory == nil {
 		opts.Memory = NewMemory()
 	}
-	opts.scenarios = indexScenarios(p.Scenarios)
+	opts.scenarios, opts.networks = indexScenarios(p.Scenarios), scenarioNetworks(p.Scenarios)
 	opts.webhooks = &http.Client{Transport: opts.Outbound.transport()}
 	var px *proxy
 	if opts.Proxy != nil {
@@ -175,10 +188,15 @@ func compileRoute(rt *model.Route, set *schema.Set, schemas []*model.Schema) (ro
 	if err != nil {
 		return routeTemplates{}, nil, err
 	}
-	return routeTemplates{states: states, readsBody: readsBody, streams: streams, hooks: hooks}, checks, nil
+	download, err := compileDownload(rt)
+	if err != nil {
+		return routeTemplates{}, nil, err
+	}
+	return routeTemplates{states: states, readsBody: readsBody, streams: streams, hooks: hooks, download: download}, checks, nil
 }
 
 type routeTemplates struct {
+	download  *tmpl.Text
 	states    map[string]*templates
 	readsBody bool
 	streams   map[string]*stream
@@ -189,17 +207,16 @@ func serveRoute(rt *model.Route, opts Options, px *proxy, compiled routeTemplate
 	withBody := readsBody(rt) || compiled.readsBody
 	return func(w http.ResponseWriter, req *http.Request) {
 		report := opts.reporter()
-		_, inScenario := opts.scenarios.state(req, rt.ID)
-		if px != nil && rt.Serve == model.ServeProxy && !asksForState(req) && !inScenario {
-			px.serve(w, req, rt.ID)
+		net, ok := opts.applyNetwork(w, req, rt, report)
+		if !ok || opts.toBackend(w, req, rt, px, net) {
 			return
 		}
-		x := &exchange{rt: rt, opts: opts, req: req, call: opts.Memory.call(rt.ID), withBody: withBody, report: report}
-		name, reason, rule := pickState(rt, req, opts, x.call, x.facts)
-		rec := Request{Method: req.Method, Path: req.URL.Path, Route: rt.ID, State: name, Reason: reason, Rule: rule}
-		if rt.Method == model.MethodGraphQL {
-			rec.Method, rec.Path = string(model.MethodGraphQL), rt.Operation
+		x := &exchange{rt: rt, opts: opts, req: req, call: opts.Memory.call(rt.ID), withBody: withBody, report: report, net: net}
+		name, reason, rule, done := x.choose(w)
+		if done {
+			return
 		}
+		rec := x.record(name, reason, rule)
 
 		st, ok := rt.States.Get(name)
 		if !ok {
@@ -210,7 +227,7 @@ func serveRoute(rt *model.Route, opts Options, px *proxy, compiled routeTemplate
 			report(rec)
 			return
 		}
-		if x.rejected(w, checks, st, &rec) {
+		if !x.receive(req.Context(), w, st, &rec) || x.rejected(w, checks, st, &rec) {
 			report(rec)
 			return
 		}
@@ -223,7 +240,7 @@ func serveRoute(rt *model.Route, opts Options, px *proxy, compiled routeTemplate
 			x.open(req.Context(), w, st, compiled.states[name], compiled.streams[name], &rec)
 			return
 		}
-		x.state, x.hooks = name, compiled.hooks[name]
+		x.state, x.hooks, x.download = name, compiled.hooks[name], compiled.download
 		x.respond(req.Context(), w, st, compiled.states[name], &rec)
 		report(rec)
 	}
@@ -238,9 +255,37 @@ type exchange struct {
 	withBody bool
 	state    string
 	hooks    []hook
+	download *tmpl.Text
+	session  *liveSession
+	net      networkEffect
 	cached   *match.Facts
 	raw      []byte
 	read     bool
+}
+
+// toBackend sends the request to the real backend when the route is served
+// from it, and the request, a scenario or a pin doesn't ask for a state.
+func (o Options) toBackend(w http.ResponseWriter, req *http.Request, rt *model.Route, px *proxy, net networkEffect) bool {
+	if px == nil || !rt.FromBackend(o.Memory.ServeOverride(rt.ID)) || asksForState(req) {
+		return false
+	}
+	if _, inScenario := o.scenarios.state(req, rt.ID); inScenario {
+		return false
+	}
+	if net.speed > 0 {
+		w = &pacedWriter{ResponseWriter: w, ctx: req.Context(), rate: net.speed, clk: o.Clock}
+	}
+	px.serve(w, req, rt.ID)
+	return true
+}
+
+// record starts the request's entry in the history.
+func (x *exchange) record(state string, reason Reason, rule int) Request {
+	rec := Request{Method: x.req.Method, Path: x.req.URL.Path, Route: x.rt.ID, State: state, Reason: reason, Rule: rule, Network: x.net.shown()}
+	if x.rt.Method == model.MethodGraphQL {
+		rec.Method, rec.Path = string(model.MethodGraphQL), x.rt.Operation
+	}
+	return rec
 }
 
 func (x *exchange) body() []byte {
@@ -284,16 +329,7 @@ func (x *exchange) respond(ctx context.Context, w http.ResponseWriter, st *model
 	}
 	x.sendWebhooks(ctx, x.hooks)
 	if x.crud(st) {
-		r := x.serveCRUD()
-		rec.Status = r.status
-		if r.body != nil {
-			h.Set("Content-Type", "application/json")
-		}
-		if r.location != "" {
-			h.Set("Location", r.location)
-		}
-		w.WriteHeader(r.status)
-		_, _ = w.Write(r.body)
+		x.writeCRUD(w, rec)
 		return
 	}
 	body := st.Body.Data
@@ -309,13 +345,24 @@ func (x *exchange) respond(ctx context.Context, w http.ResponseWriter, st *model
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "html_refused", "message": "this hosted mock doesn't serve HTML, XHTML or SVG; serve JSON or another type"})
 		return
 	}
+	if x.pages(rec.Status, h) {
+		var ok bool
+		if body, ok = x.page(w, body, "id", rec); !ok {
+			return
+		}
+	}
+	x.attach(h, rec.Status)
 	if fires(st.Fault, x.opts.Seed, x.rt.ID, x.call) {
 		rec.Fault = st.Fault.Type
-		injectFault(w, x.req, st.Fault, rec.Status, body, x.opts.Clock)
+		injectFault(w, x.req, st, rec.Status, body, x.opts.Clock)
 		return
 	}
+	speed := slowest(st.Speed, x.net.speed)
+	if speed > 0 {
+		h.Set("Content-Length", strconv.Itoa(len(body)))
+	}
 	w.WriteHeader(rec.Status)
-	_, _ = w.Write(body)
+	trickle(ctx, w, body, speed, x.opts.Clock)
 }
 
 func (x *exchange) assign(set []model.Assignment, t *templates) {

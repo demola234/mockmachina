@@ -39,6 +39,25 @@ var endpoints = []string{
 	"GET " + prefix + "scenarios",
 	"POST " + prefix + "scenarios",
 	"POST " + prefix + "scenarios/{name}/apply",
+	"PATCH " + prefix + "routes/{id}/states/{state}",
+	"POST " + prefix + "routes",
+	"POST " + prefix + "routes/{id}/states",
+	"PATCH " + prefix + "routes/{id}",
+	"DELETE " + prefix + "routes/{id}",
+	"DELETE " + prefix + "routes/{id}/states/{state}",
+	"PUT " + prefix + "collections/{name}/{id}",
+	"PATCH " + prefix + "config",
+	"POST " + prefix + "import",
+	"PUT " + prefix + "routes/{id}/serve",
+	"DELETE " + prefix + "routes/{id}/serve",
+	"GET " + prefix + "network",
+	"PUT " + prefix + "network",
+	"GET " + prefix + "routes/{id}/states/{state}/preview",
+	"GET " + prefix + "sessions",
+	"POST " + prefix + "recording",
+	"DELETE " + prefix + "recording",
+	"GET " + prefix + "recordings",
+	"POST " + prefix + "recordings/{n}/save",
 }
 
 type Options struct {
@@ -52,6 +71,10 @@ type Options struct {
 	// Hosted turns off every action that writes the project's files: the
 	// contract comes from a deployed commit, so edits would go nowhere.
 	Hosted bool
+	// Proxy is the --proxy flag, which wins over config.yaml's proxy.
+	Proxy string
+	// Seed is the mock's seed, the preview's default.
+	Seed uint64
 }
 
 type API struct {
@@ -70,7 +93,7 @@ func New(p *model.Project, opts Options) *API {
 	}
 	a := &API{opts: opts, events: newHub(opts.Clock), mux: http.NewServeMux(), metrics: newMetrics()}
 	a.project.Store(p)
-	handlers := []http.HandlerFunc{a.routes, a.route, a.pin, a.unpin, a.reset, a.stream, a.requests, a.coverage, a.nextUnseen, a.collections, a.collection, a.postItem, a.deleteItem, a.scenarios, a.newScenario, a.apply}
+	handlers := []http.HandlerFunc{a.routes, a.route, a.pin, a.unpin, a.reset, a.stream, a.requests, a.coverage, a.nextUnseen, a.collections, a.collection, a.postItem, a.deleteItem, a.scenarios, a.newScenario, a.apply, a.patchState, a.postRoute, a.postState, a.patchRoute, a.deleteRouteJSON, a.deleteStateJSON, a.putItem, a.patchConfig, a.postImport, a.putServe, a.deleteServe, a.getNetwork, a.putNetwork, a.previewJSON, a.sessions, a.startRecording, a.stopRecording, a.recordings, a.postSaveRecording}
 	for i, pattern := range endpoints {
 		a.mux.HandleFunc(pattern, handlers[i])
 	}
@@ -169,6 +192,7 @@ type problem struct {
 	Valid      []string `json:"valid,omitempty"`
 	Hint       string   `json:"hint,omitempty"`
 	Detail     string   `json:"detail,omitempty"`
+	Problems   []string `json:"problems,omitempty"`
 	Endpoints  []string `json:"endpoints,omitempty"`
 }
 

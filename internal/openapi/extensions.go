@@ -3,6 +3,7 @@ package openapi
 import (
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -64,12 +65,13 @@ func applyRoute(r *model.Route, ext *omap) {
 	if m := ext.str("mode"); m != "" {
 		r.Mode = model.Mode(m)
 	}
-	if ext.str("serve") == string(model.ServeProxy) {
-		r.Serve = model.ServeProxy
+	if s := model.Serve(ext.str("serve")); slices.Contains(model.ServeModes(), s) {
+		r.Serve = s
 	}
 	if c := ext.obj("crud"); c != nil {
 		r.CRUD = &model.CRUD{Collection: c.str("collection"), IDField: orDefault(c.str("idField"), "id")}
 	}
+	applyBehaviors(r, ext)
 }
 
 func textList(v any) []string {
@@ -135,7 +137,8 @@ func applyState(st *model.State, ext *omap) {
 	}
 	if f := ext.obj("fault"); f != nil {
 		rate, _ := number(f.get("rate"))
-		st.Fault = &model.Fault{Type: model.FaultType(f.str("type")), Rate: rate, After: duration(f.get("after"))}
+		at, _ := number(f.get("at"))
+		st.Fault = &model.Fault{Type: model.FaultType(f.str("type")), Rate: rate, After: duration(f.get("after")), At: at}
 	}
 	if set := ext.obj("set"); set != nil {
 		for i, k := range set.keys {
@@ -144,4 +147,5 @@ func applyState(st *model.State, ext *omap) {
 	}
 	st.Verbatim = ext.get("template") == false
 	st.SkipRequestValidation = ext.get("validateRequest") == false
+	applyStateBehaviors(st, ext)
 }

@@ -13,6 +13,53 @@
   var goKeys = { o: "", r: "routes", t: "traffic", d: "data", s: "scenarios", c: "coverage" };
 
   function byId(id) { return document.getElementById(id); }
+  function moves() { return matchMedia("(prefers-reduced-motion: no-preference)").matches; }
+
+  // Colors cross-fade when the theme changes, instead of snapping. The fade
+  // itself is in the stylesheet's reduced-motion block.
+  var fadeTimer = 0;
+  function fadeTheme() {
+    root.classList.add("theme-fade");
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(function () { root.classList.remove("theme-fade"); }, 320);
+  }
+
+  // The overview's numbers count up once, when the page first loads.
+  function countUp() {
+    if (!moves()) return;
+    document.querySelectorAll(".cards .card strong").forEach(function (el) {
+      var m = /^(\d+)(%?)$/.exec(el.textContent.trim());
+      if (!m || m[1] === "0") return;
+      var end = Number(m[1]), start = performance.now(), span = 520;
+      var step = function (now) {
+        var t = Math.min((now - start) / span, 1), eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(end * eased) + m[2];
+        if (t < 1) requestAnimationFrame(step);
+      };
+      el.textContent = "0" + m[2];
+      requestAnimationFrame(step);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", countUp); else countUp();
+
+  // A pressed control's icon plays a short animation of its own (see the
+  // stylesheet). It starts on press, not release, because most buttons swap
+  // the page a moment after the click and would cut it short. The New menu's
+  // plus is left out: it already turns while the menu is open.
+  function tapIcon(target) {
+    if (!moves() || !target.closest) return;
+    var host = target.closest("button, a, summary, label, [role=button]");
+    if (!host || host.matches(".new-menu > summary")) return;
+    host.querySelectorAll(".icon").forEach(function (icon) {
+      icon.classList.remove("icon-tap");
+      void icon.getBoundingClientRect();
+      icon.classList.add("icon-tap");
+      clearTimeout(icon.tapTimer);
+      icon.tapTimer = setTimeout(function () { icon.classList.remove("icon-tap"); }, 700);
+    });
+  }
+  document.addEventListener("pointerdown", function (event) { if (event.button === 0) tapIcon(event.target); });
+  document.addEventListener("keydown", function (event) { if ((event.key === "Enter" || event.key === " ") && !typing(event.target)) tapIcon(event.target); });
   function base() { return document.body.dataset.base || "/__mockmachina/ui/"; }
   function typing(el) { return el && el.closest && el.closest("input, textarea, select, [contenteditable]"); }
 
@@ -100,7 +147,7 @@
 
   function copy(button) {
     var code = button.parentElement.querySelector("code");
-    var done = function () { button.textContent = "Copied"; setTimeout(function () { button.textContent = "Copy"; }, 1500); };
+    var done = function () { button.textContent = "Copied"; button.classList.add("done"); setTimeout(function () { button.textContent = "Copy"; button.classList.remove("done"); }, 1500); };
     var select = function () {
       var range = document.createRange();
       range.selectNodeContents(code);
@@ -119,6 +166,11 @@
   document.addEventListener("htmx:sseOpen", function () { connection = "live"; showConnection(); });
   document.addEventListener("htmx:sseError", function () { connection = "disconnected"; showConnection(); });
   document.addEventListener("htmx:afterSwap", function (event) {
+    var editor = byId("editor");
+    if (event.target.id === "editor-body" && editor && !editor.open && event.target.childElementCount) {
+      document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); });
+      editor.showModal();
+    }
     showConnection();
     showPause();
     if (event.target.id === "palette-results") selectLink(paletteLinks(), 0);
@@ -161,6 +213,7 @@
   document.addEventListener("change", function (event) {
     var input = event.target;
     if (!input.matches || !input.matches("[data-theme-choice]")) return;
+    fadeTheme();
     try {
       if (input.value === "system") {
         delete root.dataset.theme;
@@ -172,7 +225,17 @@
     } catch (e) {}
   });
 
+  // A route's own traffic list takes only that route's rows from the stream.
+  var routeOf = /data-route="([^"]*)"/;
   document.addEventListener("htmx:sseBeforeMessage", function (event) {
+    var only = event.target.dataset && event.target.dataset.route;
+    if (only) {
+      var m = routeOf.exec((event.detail && event.detail.data) || "");
+      if (!m || m[1] !== only) {
+        event.preventDefault();
+        return;
+      }
+    }
     if (paused && event.target.id === "traffic") {
       event.preventDefault();
       missed++;
@@ -185,12 +248,44 @@
     while (cap > 0 && list.children.length > cap) list.lastElementChild.remove();
   });
 
+  // A page the browser keeps in its back/forward cache would keep its live
+  // stream open, and browsers allow six connections per host: a few pages
+  // later every request queues. Close the stream on the way out, and reload
+  // a page brought back from the cache so it's current and live again.
+  window.addEventListener("pagehide", function () {
+    var data = document.body && document.body["htmx-internal-data"];
+    var source = data && data.sseEventSource;
+    if (source) source.close();
+  });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) location.reload();
+  });
+
+  var toastTimer = 0;
+  document.addEventListener("toast", function (event) {
+    var el = byId("toast");
+    if (!el) return;
+    el.textContent = event.detail && event.detail.value ? event.detail.value : String(event.detail || "");
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 6000);
+  });
+
+  document.addEventListener("editorDone", function () {
+    var editor = byId("editor");
+    if (editor) editor.close();
+  });
+
   document.addEventListener("click", function (event) {
     var target = event.target;
+    if (target.closest("[data-close-editor]")) byId("editor").close();
+    var menu = target.closest(".new-menu");
+    document.querySelectorAll(".new-menu[open]").forEach(function (m) { if (m !== menu || target.closest(".new-menu-items")) m.open = false; });
     if (target.closest("#nav-drawer a")) {
       byId("nav-drawer").close();
     }
     if (target.closest(".theme")) {
+      fadeTheme();
       var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       root.dataset.theme = dark ? "light" : "dark";
       try { localStorage.setItem(themeKey, root.dataset.theme); } catch (e) {}

@@ -14,55 +14,90 @@
 <body hx-ext="sse" sse-connect="{{.Events}}" data-base="{{.Base}}">
 {{template "icons"}}
 <div class="app" id="app" hx-get="{{.Self}}" hx-trigger="sse:reload" hx-select="#app" hx-target="this" hx-swap="outerHTML" hx-disinherit="*">
-<aside class="sidebar">
-<a class="brand" href="{{.Base}}"><span class="logo" aria-hidden="true">M</span><span>{{.Name}}</span></a>
+<aside class="sidebar" aria-label="Main navigation">
+<div class="side-top">
+<a class="brand" href="{{.Base}}"><span class="logo" aria-hidden="true"><img src="{{.Base}}static/logo.png" alt="" width="24" height="20"></span><span class="brand-text"><span class="brand-name">{{.Name}}</span><span class="brand-sub">{{if .Hosted}}hosted mock{{else}}local mock{{end}}</span></span></a>
+</div>
+<div class="side-scroll">
 <nav aria-label="Views">
 <ul>
-{{- range .Nav}}
+{{- range $i, $n := .Nav}}
 {{- with .Heading}}
 </ul>
 <h2 class="section">{{.}}</h2>
 <ul>
 {{- end}}
-<li><a href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}><span class="with-icon">{{icon .Icon}}{{.Label}}</span>{{with .Count}}<span class="count">{{.}}</span>{{end}}</a></li>
+<li><a class="sitem" href="{{.Href}}"{{if .Current}} aria-current="page"{{end}}>{{icon .Icon}}<span class="lbl">{{.Label}}</span>{{with .Count}}<span class="count">{{.}}</span>{{end}}</a></li>
+{{- if eq $i 0}}
+<li><button type="button" class="sitem" data-dialog="palette" aria-keyshortcuts="/">{{icon "search"}}<span class="lbl">Search</span><kbd>/</kbd></button></li>
 {{- end}}
+{{- if eq .Label "Routes"}}
+<li><button type="button" class="sitem" hx-get="{{$.Base}}import" hx-target="#editor-body" hx-swap="innerHTML">{{icon "book-open"}}<span class="lbl">Import / Export</span></button></li>
+{{- end}}
+{{- end}}
+</ul>
+<h2 class="section">Project</h2>
+<ul>
+<li><a class="sitem" href="{{.Base}}settings"{{if eq .Title "Settings"}} aria-current="page"{{end}}>{{icon "settings"}}<span class="lbl">Settings</span></a></li>
 </ul>
 </nav>
 {{- with .Groups}}
 <h2 class="section">Route groups</h2>
 <ul>
 {{- range .}}
-<li><a href="{{$.Base}}routes?group={{.Name}}"><span>{{.Name}}</span><span class="count">{{.Count}}</span></a></li>
+<li><a class="sitem" href="{{$.Base}}routes?group={{.Name}}"><span class="group-dot g-{{.Tone}}" aria-hidden="true"></span><span class="lbl">{{.Name}}</span><span class="count">{{.Count}}</span></a></li>
 {{- end}}
 </ul>
 {{- end}}
-<ul class="side-tools">
-<li><button type="button" data-dialog="palette" aria-keyshortcuts="/"><span class="with-icon">{{icon "search"}}Search</span><kbd>/</kbd></button></li>
-<li><button type="button" data-dialog="shortcuts" aria-keyshortcuts="?"><span class="with-icon">{{icon "keyboard"}}Shortcuts</span><kbd>?</kbd></button></li>
-<li><a href="{{.Base}}settings"{{if eq .Title "Settings"}} aria-current="page"{{end}}><span class="with-icon">{{icon "settings"}}Settings</span></a></li>
-<li><a href="{{.Docs}}" target="_blank" rel="noopener"><span class="with-icon">{{icon "book-open"}}API docs</span>{{icon "arrow-up-right"}}</a></li>
+</div>
+<div class="side-foot">
+<ul>
+<li><a class="sitem" href="{{.Docs}}" target="_blank" rel="noopener">{{icon "book-open"}}<span class="lbl">API docs</span>{{icon "arrow-up-right"}}</a></li>
+<li><button type="button" class="sitem" data-dialog="shortcuts" aria-keyshortcuts="?">{{icon "keyboard"}}<span class="lbl">Shortcuts</span><kbd>?</kbd></button></li>
+<li><button type="button" class="sitem theme" id="theme-toggle">{{icon "sun-moon"}}<span class="lbl">Toggle theme</span></button></li>
 </ul>
-<button type="button" class="theme with-icon" id="theme-toggle">{{icon "sun-moon"}}Toggle theme</button>
+</div>
 </aside>
 <div class="main">
 <header class="topbar">
 <button type="button" class="icon-button nav-open" id="nav-open" aria-label="Open navigation" aria-controls="nav-drawer" aria-haspopup="dialog">{{icon "menu"}}</button>
 <span class="crumb"><span class="crumb-project">{{.Name}}</span><span class="crumb-sep" aria-hidden="true">/</span>{{.Title}}</span>
+
 <button type="button" class="search" id="palette-open" aria-keyshortcuts="Meta+K Control+K">{{icon "search"}}<span class="search-label">Search or jump to…</span><kbd>⌘K</kbd></button>
-<span class="pill"><code>{{.Host}}</code>{{with .GRPC}} · gRPC <code>{{.}}</code>{{end}}</span>
+<span class="pill host-pill"><span class="dot-live" aria-hidden="true"></span><code>{{.Host}}</code>{{with .GRPC}} · gRPC <code>{{.}}</code>{{end}}</span>
+<label class="pill network-pick"><span class="pill-label">Network</span> <select name="network" hx-post="{{.Base}}network" hx-trigger="change" hx-swap="none" aria-label="Network profile">
+{{- $n := .Network}}
+{{- range .Networks}}
+<option value="{{.Value}}"{{if eq .Value $n}} selected{{end}}>{{.Label}}</option>
+{{- end}}
+</select></label>
 {{- with .Proxy}}
-<span class="pill">Real backend <code>{{.}}</code></span>
+<span class="pill backend-pill" title="Real backend: {{.}}"><span class="dot-backend" aria-hidden="true"></span><span class="pill-label">Real backend</span> <code>{{hostOf .}}</code></span>
 {{- end}}
 {{- if .Hosted}}
 <span class="pill" title="Files come from a deployed commit; the dashboard doesn't change them">hosted</span>
 {{- end}}
 <span class="pill connection" id="connection" role="status">connecting</span>
+{{- if not .Hosted}}
+<details class="new-menu">
+<summary class="button">{{icon "plus"}}New</summary>
+<div class="new-menu-items" role="menu">
+<button type="button" role="menuitem" hx-get="{{.Base}}new/route" hx-target="#editor-body" hx-swap="innerHTML">{{icon "list"}}New route</button>
+<button type="button" role="menuitem" hx-get="{{.Base}}new/state" hx-target="#editor-body" hx-swap="innerHTML">{{icon "layers"}}New state</button>
+<button type="button" role="menuitem" hx-get="{{.Base}}import" hx-target="#editor-body" hx-swap="innerHTML">{{icon "book-open"}}Import a spec</button>
+</div>
+</details>
+{{- end}}
 </header>
 <main id="view">
 {{template "content" .}}
 </main>
 </div>
 </div>
+<p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
+<dialog id="editor" class="editor" aria-label="Edit">
+<div id="editor-body"></div>
+</dialog>
 <dialog id="nav-drawer" class="drawer" aria-label="Navigation">
 <form method="dialog" class="drawer-head"><button class="icon-button" aria-label="Close navigation">{{icon "x"}}</button></form>
 <div id="nav-drawer-body"></div>

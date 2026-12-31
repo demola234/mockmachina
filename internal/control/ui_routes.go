@@ -47,6 +47,7 @@ type routeRow struct {
 
 type rowGroup struct {
 	Name string
+	Tone string
 	Rows []routeRow
 }
 
@@ -77,6 +78,8 @@ type stateDetail struct {
 	File        string
 	Body        string
 	BodyNote    string
+	// Templated is true when a preview would fill templates in.
+	Templated bool
 }
 
 type webhookView struct {
@@ -91,6 +94,11 @@ type routePane struct {
 	Tab       string
 	Tabs      []paneTab
 	Owners    *ownersView
+	Behaviors string
+	Serve     *serveBox
+	Traffic   []trafficRow
+	Streams   bool
+	Sessions  []sessionView
 	Calls     int
 	Webhooks  []webhookView
 	ID        string
@@ -164,6 +172,7 @@ func (a *API) routesPage(req *http.Request, current string) routesPage {
 			rp.Tabs = append(rp.Tabs, protocolTab{Key: t.key, Label: t.label, Current: f.Protocol == t.key})
 		}
 	}
+	tones := toneOf(p.Routes)
 	for _, r := range p.Routes {
 		if !f.matches(r) {
 			continue
@@ -177,7 +186,7 @@ func (a *API) routesPage(req *http.Request, current string) routesPage {
 			rp.List[n-1].Rows = append(rp.List[n-1].Rows, row)
 			continue
 		}
-		rp.List = append(rp.List, rowGroup{Name: r.Group, Rows: []routeRow{row}})
+		rp.List = append(rp.List, rowGroup{Name: r.Group, Tone: tones[r.Group], Rows: []routeRow{row}})
 	}
 	return rp
 }
@@ -204,7 +213,7 @@ func detail(r *model.Route, name string) stateDetail {
 	if !ok {
 		return stateDetail{}
 	}
-	d := stateDetail{Name: name, Status: chipCode(r, st), ContentType: st.Body.ContentType, File: st.Body.File}
+	d := stateDetail{Name: name, Status: chipCode(r, st), ContentType: st.Body.ContentType, File: st.Body.File, Templated: templated(st)}
 	if st.Latency > 0 {
 		d.Latency = st.Latency.String()
 		if st.Jitter > 0 {
@@ -227,9 +236,19 @@ func detail(r *model.Route, name string) stateDetail {
 		d.Body = string(body[:maxBodyShown])
 		d.BodyNote = fmt.Sprintf("first %d of %d bytes", maxBodyShown, len(body))
 	default:
-		d.Body = string(body)
+		d.Body = prettyJSON(body)
 	}
 	return d
+}
+
+// prettyJSON indents a JSON body for reading; anything else is returned as
+// it is.
+func prettyJSON(body []byte) string {
+	var b bytes.Buffer
+	if json.Valid(body) && json.Indent(&b, body, "", "  ") == nil {
+		return b.String()
+	}
+	return string(body)
 }
 
 func describeRule(r model.Rule) string {
@@ -303,7 +322,7 @@ func (a *API) pane(req *http.Request, r *model.Route) (*routePane, *failure) {
 	p := &routePane{
 		ID: r.ID, Method: string(r.Method), Path: r.Path, Operation: r.Operation, Summary: r.Summary,
 		Lifecycle: string(r.Status), Mode: string(r.Mode), Active: r.Active, Pinned: pinned, Try: tryIt(req, a.opts.Forwarded.Secure(req), a.project.Load(), r),
-		Owners: owners(r), Calls: a.opts.Memory.Calls(r.ID), Serving: serving,
+		Owners: owners(r), Behaviors: behaviorSummary(r), Serve: a.serveBoxFor(r), Traffic: a.routeTraffic(r.ID), Streams: streams(r), Sessions: a.sessionViews(r.ID), Calls: a.opts.Memory.Calls(r.ID), Serving: serving,
 	}
 	shown, f := shownState(r, req.FormValue("state"), cmp.Or(pinned, r.Active))
 	base := uiPrefix + "routes/" + r.ID + "?state="
