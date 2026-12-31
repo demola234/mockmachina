@@ -34,7 +34,24 @@ func TestScripts(t *testing.T) {
 		Dir: filepath.Join("..", "..", "testdata", "script"),
 		Setup: func(env *testscript.Env) error {
 			env.Setenv("ACTION_SH", action)
-			return nil
+			return ownCoverDir(env)
 		},
 	})
+}
+
+// ownCoverDir gives each script's commands a coverage folder of their own
+// when the tests run with -cover. Sharing the test's folder, two commands
+// finishing at once can both write the same metadata file, and on Windows
+// the loser fails with "Access is denied" on stderr.
+func ownCoverDir(env *testscript.Env) error {
+	if os.Getenv("GOCOVERDIR") == "" {
+		return nil
+	}
+	dir, err := os.MkdirTemp("", "mockmachina-cover-")
+	if err != nil {
+		return err
+	}
+	env.Defer(func() { _ = os.RemoveAll(dir) })
+	env.Setenv("GOCOVERDIR", dir)
+	return nil
 }

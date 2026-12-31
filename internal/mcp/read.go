@@ -309,7 +309,7 @@ func (t tools) lint(_ context.Context, _ *sdk.CallToolRequest, _ struct{}) (*sdk
 	if err != nil {
 		return nil, lintOut{}, err
 	}
-	all := slices.Concat(probs, config.Warnings(p)).Sorted()
+	all := slices.Concat(probs, config.Warnings(p), config.SchemaWarnings(t.dir)).Sorted()
 	out := lintOut{Problems: make([]problem, len(all))}
 	for i, pr := range all {
 		sev := "error"
