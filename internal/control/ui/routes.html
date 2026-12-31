@@ -41,6 +41,9 @@
 {{- with .Lifecycle}}
 <span class="tag">{{.}}</span>
 {{- end}}
+{{- with .Owners}}
+<p class="owners">{{with .Backend}}<span class="owner-role">Backend</span>{{range .}}<span class="owner"><span class="avatar" aria-hidden="true">{{initials .}}</span>{{.}}</span>{{end}}{{end}}{{with .Frontend}}<span class="owner-role">Frontend</span>{{range .}}<span class="owner"><span class="avatar" aria-hidden="true">{{initials .}}</span>{{.}}</span>{{end}}{{end}}</p>
+{{- end}}
 {{- if not $.Hosted}}
 <button type="button" class="button details-button" hx-get="{{$.Base}}routes/{{.ID}}/details" hx-target="#editor-body" hx-swap="innerHTML">{{icon "settings"}}Edit details</button>
 {{- end}}
@@ -56,9 +59,6 @@
 </form>
 {{- end}}
 </div>
-{{- with .Owners}}
-<p class="meta owners">{{with .Backend}}Backend {{range $i, $o := .}}{{if $i}}, {{end}}<code>{{$o}}</code>{{end}}{{end}}{{if and .Backend .Frontend}} · {{end}}{{with .Frontend}}Frontend {{range $i, $o := .}}{{if $i}}, {{end}}<code>{{$o}}</code>{{end}}{{end}}</p>
-{{- end}}
 {{- with .Behaviors}}
 <p class="meta behaviors-line">{{icon "layers"}}{{.}}</p>
 {{- end}}
@@ -124,6 +124,8 @@
 <div class="pane-actions"><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/edit" hx-target="#editor-body" hx-swap="innerHTML">{{icon "pencil"}}Edit {{.Shown.Name}}</button><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/delete" hx-target="#editor-body" hx-swap="innerHTML" aria-label="Delete {{.Shown.Name}}">{{icon "trash-2"}}</button></div>
 {{- end}}
 {{- with .Shown}}
+<div class="response-grid{{if .Templated}} with-preview{{end}}">
+<div class="response-main">
 <dl class="facts">
 <dt>Status</dt><dd><code>{{.Status}}</code></dd>
 {{- with .Latency}}
@@ -148,17 +150,21 @@
 {{- with .BodyNote}}
 <p class="note">Body: {{.}}</p>
 {{- end}}
+</div>
 {{- if .Templated}}
-<details class="preview">
-<summary>Preview with templates filled in</summary>
-<form class="preview-form" hx-get="{{$.Base}}routes/{{$.Pane.ID}}/states/{{.Name}}/preview" hx-trigger="toggle from:closest details once, change, input delay:400ms from:find input" hx-target="next .preview-out" hx-swap="innerHTML">
-<label>Seed <input name="seed" inputmode="numeric" placeholder="the mock's"></label>
-<label>Locale <select name="locale"><option value="">the mock's</option><option>en</option><option>en_NG</option></select></label>
+<aside class="preview-panel">
+<div class="preview-head">
+<h3>Preview · {{.Name}}</h3>
+<form class="preview-form" hx-get="{{$.Base}}routes/{{$.Pane.ID}}/states/{{.Name}}/preview" hx-trigger="load, change, input delay:400ms from:find input" hx-target="next .preview-out" hx-swap="innerHTML">
+<label>Seed <input name="seed" inputmode="numeric" placeholder="mock's"></label>
+<select name="locale" aria-label="Locale"><option value="">Mock's locale</option><option value="en">English</option><option value="en_NG">English (Nigeria)</option></select>
 </form>
+</div>
 <div class="preview-out" aria-live="polite"></div>
-<p class="meta">Same seed, same data, every time. A preview doesn't count a call, set variables, fire webhooks or mark coverage.</p>
-</details>
+<p class="meta">Same seed, same data on every run. A preview isn't served: no call is counted.</p>
+</aside>
 {{- end}}
+</div>
 {{- end}}
 {{- end}}
 <p class="note">One request can ask for this state without pinning it: <code>X-Mock-State: {{.Shown.Name}}</code> or <code>?__state={{.Shown.Name}}</code>.</p>

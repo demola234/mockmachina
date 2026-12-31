@@ -30,7 +30,7 @@
 </header>
 <p class="endpoints">
 {{- range .Endpoints}}
-<code class="endpoint">{{.}}</code>
+<code class="endpoint m-{{firstWord .}}"><span class="ep-method">{{firstWord .}}</span> {{afterFirst .}}</code>
 {{- end}}
 </p>
 <details class="add-item"{{if $.Draft}} open{{end}}>

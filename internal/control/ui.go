@@ -42,6 +42,23 @@ var funcs = template.FuncMap{
 		}
 		return "cx"
 	},
+	// initials are a handle's first two letters, for an avatar: @tunde → TU.
+	"initials": func(handle string) string {
+		h := strings.ToUpper(strings.TrimLeft(handle, "@"))
+		if len(h) > 2 {
+			h = h[:2]
+		}
+		return h
+	},
+	// firstWord and afterFirst split "GET /cart" into its method and path.
+	"firstWord": func(s string) string {
+		w, _, _ := strings.Cut(s, " ")
+		return w
+	},
+	"afterFirst": func(s string) string {
+		_, rest, _ := strings.Cut(s, " ")
+		return rest
+	},
 	// hostOf is a URL's host and port, for short labels; anything else is
 	// returned as it is.
 	"hostOf": func(raw string) string {

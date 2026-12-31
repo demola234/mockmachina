@@ -125,9 +125,13 @@
 <a href="/__mockmachina/ui/routes/users.get?state=missing&amp;tab=webhooks" hx-get="/__mockmachina/ui/routes/users.get?state=missing&amp;tab=webhooks" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true">Webhooks</a>
 </nav>
 <div class="pane-actions"><button type="button" class="button" hx-get="/__mockmachina/ui/routes/users.get/states/missing/edit" hx-target="#editor-body" hx-swap="innerHTML"><svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>Edit missing</button><button type="button" class="button" hx-get="/__mockmachina/ui/routes/users.get/states/missing/delete" hx-target="#editor-body" hx-swap="innerHTML" aria-label="Delete missing"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg></button></div>
+<div class="response-grid">
+<div class="response-main">
 <dl class="facts">
 <dt>Status</dt><dd><code>404</code></dd>
 </dl>
+</div>
+</div>
 <p class="note">One request can ask for this state without pinning it: <code>X-Mock-State: missing</code> or <code>?__state=missing</code>.</p>
 <h3 class="section">Traffic for this route</h3>
 <ol class="traffic route-traffic" sse-swap="request" hx-swap="afterbegin" data-route="users.get" data-cap="20"></ol>

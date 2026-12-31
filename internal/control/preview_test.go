@@ -36,10 +36,10 @@ func TestPreview(t *testing.T) {
 		t.Errorf("a preview marked coverage: %v", got)
 	}
 	page := f.raw(t, "GET", "/__mockmachina/ui/routes/users.get?state=ok", "", nil).Body.String()
-	if !strings.Contains(page, `<details class="preview">`) {
+	if !strings.Contains(page, `class="preview-panel"`) {
 		t.Error("a templated state has no preview")
 	}
-	if page := f.raw(t, "GET", "/__mockmachina/ui/routes/users.get?state=plain", "", nil).Body.String(); strings.Contains(page, `<details class="preview">`) {
+	if page := f.raw(t, "GET", "/__mockmachina/ui/routes/users.get?state=plain", "", nil).Body.String(); strings.Contains(page, `class="preview-panel"`) {
 		t.Error("a plain state offers a preview")
 	}
 	frag := f.raw(t, "GET", "/__mockmachina/ui/routes/users.get/states/ok/preview?seed=7", "", nil).Body.String()

@@ -128,7 +128,7 @@ func TestUIRoutes_PaneExtras(t *testing.T) {
 	body := rec.Body.String()
 	for _, want := range []string{
 		"2 calls since start or reset",
-		"Backend <code>@tunde</code> · Frontend <code>@ada</code>, <code>@kemi</code>",
+		`<span class="owner-role">Backend</span><span class="owner"><span class="avatar" aria-hidden="true">TU</span>@tunde</span><span class="owner-role">Frontend</span><span class="owner"><span class="avatar" aria-hidden="true">AD</span>@ada</span><span class="owner"><span class="avatar" aria-hidden="true">KE</span>@kemi</span>`,
 		`<code class="path">https://hooks.example/users</code><span class="meta">after 2s · 3 retries</span>`,
 		`>Webhooks <span class="count">1</span></a>`,
 	} {
