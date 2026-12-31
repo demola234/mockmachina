@@ -40,7 +40,63 @@ type configForm struct {
 type settingsPage struct {
 	page
 	Settings []Setting
+	Sections []settingGroup
 	Config   configForm
+}
+
+// settingGroup is one block of the Settings page.
+type settingGroup struct {
+	ID, Title, Lead string
+	Rows            []settingRow
+}
+
+type settingRow struct {
+	Name, Value, From, Desc string
+}
+
+// settingMeta places each reported setting in a block and says what it does.
+var settingMeta = map[string]struct{ group, desc string }{
+	"Address":              {"server", "Where the mock listens. Host and port change in config.yaml, then restart."},
+	"Project folder":       {"server", "The .mockmachina folder this mock serves."},
+	"Watching for changes": {"server", "How often files are checked; a change reloads the mock."},
+	"gRPC":                 {"server", "Where gRPC calls are answered."},
+	"Real backend":         {"responses", "Where routes served from the real backend, and paths no route covers, go."},
+	"Seed":                 {"responses", "Fixes fake data and random picks, so a run repeats."},
+	"Locale":               {"responses", "Which fake names, phone numbers and addresses templates use."},
+	"CORS headers":         {"responses", "Lets browser apps on other origins call the mock."},
+	"X-Mock headers":       {"responses", "X-Mock-State and X-Mock-Route on every answer."},
+	"Request validation":   {"responses", "Requests that break a route's request schema get a 400."},
+	"Network profile":      {"responses", "How bad the network is pretended to be."},
+	"Hosted mode":          {"access", "Files come from a deployed commit, so editing is off."},
+	"Outbound requests":    {"access", "Where webhooks and the real backend may connect."},
+	"Trusted proxies":      {"access", "Which reverse proxies are believed about who the client is."},
+	"Control token":        {"access", "Needed by the dashboard and control API from other machines. Its value is never shown."},
+}
+
+var settingGroups = []settingGroup{
+	{ID: "server", Title: "Server", Lead: "Where the mock runs and what it serves."},
+	{ID: "responses", Title: "Responses", Lead: "How answers are made."},
+	{ID: "access", Title: "Access and safety", Lead: "Who can reach the mock, and what it may reach."},
+}
+
+// groupSettings sorts the settings into the page's blocks.
+func groupSettings(list []Setting, grpc string) []settingGroup {
+	if grpc != "" {
+		list = append(list, Setting{Name: "gRPC", Value: grpc})
+	}
+	groups := slices.Clone(settingGroups)
+	for _, s := range list {
+		meta, ok := settingMeta[s.Name]
+		if !ok {
+			meta.group = "server"
+		}
+		for i := range groups {
+			if groups[i].ID == meta.group {
+				groups[i].Rows = append(groups[i].Rows, settingRow{Name: s.Name, Value: s.Value, From: s.From, Desc: meta.desc})
+			}
+		}
+	}
+	return slices.DeleteFunc(groups, func(g settingGroup) bool { return len(g.Rows) == 0 })
 }
 
 func (a *API) configForm() configForm {
@@ -53,7 +109,7 @@ func (a *API) configForm() configForm {
 }
 
 func (a *API) settingsView(w http.ResponseWriter, req *http.Request) {
-	render(w, "settings", http.StatusOK, settingsPage{page: a.page(req, "Settings"), Settings: a.settingsNow(), Config: a.configForm()})
+	render(w, "settings", http.StatusOK, settingsPage{page: a.page(req, "Settings"), Settings: a.settingsNow(), Sections: groupSettings(a.settingsNow(), a.grpc), Config: a.configForm()})
 }
 
 // configEditFromForm sends only the fields that changed.
@@ -88,7 +144,7 @@ func (a *API) setConfig(e config.ConfigEdit, hash string, dryRun bool) (config.E
 }
 
 func (a *API) saveConfigFromUI(w http.ResponseWriter, req *http.Request) {
-	sp := settingsPage{page: a.page(req, "Settings"), Settings: a.settingsNow(), Config: a.configForm()}
+	sp := settingsPage{page: a.page(req, "Settings"), Settings: a.settingsNow(), Sections: groupSettings(a.settingsNow(), a.grpc), Config: a.configForm()}
 	form := &sp.Config
 	form.Hash, form.Proxy, form.Seed, form.Locale = req.FormValue("hash"), req.FormValue("proxy"), req.FormValue("seed"), req.FormValue("locale")
 	e, err := configEditFromForm(req, a.project.Load().Config)

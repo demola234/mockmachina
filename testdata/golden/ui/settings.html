@@ -61,7 +61,7 @@
 
 <button type="button" class="search" id="palette-open" aria-keyshortcuts="Meta+K Control+K"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span class="search-label">Search or jump to…</span><kbd>⌘K</kbd></button>
 <span class="pill host-pill"><span class="dot-live" aria-hidden="true"></span><code>127.0.0.1:4001</code> · gRPC <code>127.0.0.1:4002</code></span>
-<label class="pill network-pick">Network <select name="network" hx-post="/__mockmachina/ui/network" hx-trigger="change" hx-swap="none" aria-label="Network profile">
+<label class="pill network-pick"><span class="pill-label">Network</span> <select name="network" hx-post="/__mockmachina/ui/network" hx-trigger="change" hx-swap="none" aria-label="Network profile">
 <option value="normal" selected>Normal</option>
 <option value="slow">Slow 3G</option>
 <option value="flaky">Flaky</option>
@@ -78,46 +78,87 @@
 </details>
 </header>
 <main id="view">
-<div class="heading">
+<div class="set">
+<nav class="set-nav" aria-label="Settings sections">
+<div class="gh">This mock</div>
+<a class="sitem" href="#server">Server</a>
+<a class="sitem" href="#responses">Responses</a>
+<a class="sitem" href="#access">Access and safety</a>
+<div class="gh">Files</div>
+<a class="sitem" href="#config">config.yaml</a>
+<div class="gh">Dashboard</div>
+<a class="sitem" href="#appearance">Appearance</a>
+</nav>
+<div class="set-in">
 <h1>Settings</h1>
-<p class="lede">What this mock is running with, and where each value came from. Change them with <code>start</code>'s flags or <code>.mockmachina/config.yaml</code>, then restart.</p>
-</div>
-<section class="panel">
+<p class="lead">What this mock runs with, and where each value came from. Flags and <code>config.yaml</code> set them; this page shows them, and edits the file.</p>
+<section class="sblock" id="server">
 <h2>Server</h2>
-<dl class="facts settings">
-<dt>Address</dt><dd><code>http://127.0.0.1:4001</code> <span class="meta">default</span></dd>
-<dt>Seed</dt><dd><code>42</code> <span class="meta">--seed</span></dd>
-<dt>Control token</dt><dd><code>from MOCKMACHINA_CONTROL_TOKEN</code></dd>
-<dt>Network profile</dt><dd><code>Normal</code> <span class="meta">the top bar, a scenario or PUT /__mockmachina/network; reset puts back normal</span></dd>
-<dt>gRPC</dt><dd><code>127.0.0.1:4002</code></dd>
-</dl>
+<p class="sblock-lead">Where the mock runs and what it serves.</p>
+<div class="srow">
+<div><div class="t">Address</div><div class="d">Where the mock listens. Host and port change in config.yaml, then restart.</div></div>
+<div class="v"><code>http://127.0.0.1:4001</code><span class="from is-default">default</span></div>
+</div>
+<div class="srow">
+<div><div class="t">gRPC</div><div class="d">Where gRPC calls are answered.</div></div>
+<div class="v"><code>127.0.0.1:4002</code></div>
+</div>
 </section>
-<section class="panel" id="config-form">
-<h2>config.yaml</h2>
-<form class="edit-form" hx-post="/__mockmachina/ui/settings" hx-target="#config-form" hx-select="#config-form" hx-swap="outerHTML">
+<section class="sblock" id="responses">
+<h2>Responses</h2>
+<p class="sblock-lead">How answers are made.</p>
+<div class="srow">
+<div><div class="t">Seed</div><div class="d">Fixes fake data and random picks, so a run repeats.</div></div>
+<div class="v"><code>42</code><span class="from">--seed</span></div>
+</div>
+<div class="srow">
+<div><div class="t">Network profile</div><div class="d">How bad the network is pretended to be.</div></div>
+<div class="v"><code>Normal</code><span class="from">the top bar, a scenario or PUT /__mockmachina/network; reset puts back normal</span></div>
+</div>
+</section>
+<section class="sblock" id="access">
+<h2>Access and safety</h2>
+<p class="sblock-lead">Who can reach the mock, and what it may reach.</p>
+<div class="srow">
+<div><div class="t">Control token</div><div class="d">Needed by the dashboard and control API from other machines. Its value is never shown.</div></div>
+<div class="v"><code>from MOCKMACHINA_CONTROL_TOKEN</code></div>
+</div>
+</section>
+<section class="sblock" id="config-form">
+<h2 id="config">config.yaml</h2>
+<p class="sblock-lead">Saved to the file one line at a time. Host <code>127.0.0.1</code> and port <code>4001</code> need a restart, so change them in the file; a <code>--proxy</code> or <code>--seed</code> flag wins over it.</p>
+<form class="set-form" hx-post="/__mockmachina/ui/settings" hx-target="#config-form" hx-select="#config-form" hx-swap="outerHTML">
 <input type="hidden" name="hash" value="">
-<div class="edit-row">
-<label class="wide">Real backend (proxy) <input name="proxy" value="" placeholder="http://localhost:8080"></label>
-<label>Seed <input name="seed" inputmode="numeric" value="" placeholder="picked at start"></label>
-<label>Locale <select name="locale">
+<div class="srow">
+<div><label class="t" for="cfg-proxy">Real backend</label><div class="d">Requests for routes served from it, and paths no route covers.</div></div>
+<div class="v"><input class="input" id="cfg-proxy" name="proxy" value="" placeholder="http://localhost:8080"></div>
+</div>
+<div class="srow">
+<div><label class="t" for="cfg-seed">Seed</label><div class="d">A fixed seed makes every run the same. Applies on restart.</div></div>
+<div class="v"><input class="input narrow" id="cfg-seed" name="seed" inputmode="numeric" value="" placeholder="picked at start"></div>
+</div>
+<div class="srow">
+<div><label class="t" for="cfg-locale">Locale</label><div class="d">The language of fake data.</div></div>
+<div class="v"><select class="input" id="cfg-locale" name="locale">
 <option selected>en</option>
 <option>en_NG</option>
-</select></label>
+</select></div>
 </div>
-<p class="meta">Host <code>127.0.0.1</code> and port <code>4001</code> need a restart to change, so edit them in <code>config.yaml</code>. A <code>--proxy</code> or <code>--seed</code> flag wins over the file.</p>
-<div class="edit-actions"><button type="submit" class="button primary"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Save config.yaml</button></div>
+<div class="set-actions"><button type="submit" class="button primary">Save changes</button></div>
 </form>
 </section>
-<section class="panel">
-<h2>Dashboard</h2>
-<fieldset class="tabs theme-choice">
+<section class="sblock" id="appearance">
+<h2>Appearance</h2>
+<p class="sblock-lead">How the dashboard looks in this browser. It's kept here only.</p>
+<fieldset class="themecards">
 <legend class="visually-hidden">Theme</legend>
-<label><input type="radio" name="theme" value="system" data-theme-choice>System</label>
-<label><input type="radio" name="theme" value="light" data-theme-choice>Light</label>
-<label><input type="radio" name="theme" value="dark" data-theme-choice>Dark</label>
+<label class="tcard"><input type="radio" name="theme" value="system" data-theme-choice><span class="tprev split" aria-hidden="true"><span class="tp light"><i></i><b></b></span><span class="tp dark"><i></i><b></b></span></span><span class="tname"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"></use></svg>System</span></label>
+<label class="tcard"><input type="radio" name="theme" value="light" data-theme-choice><span class="tprev" aria-hidden="true"><span class="tp light"><i></i><b></b></span></span><span class="tname"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"></use></svg>Light</span></label>
+<label class="tcard"><input type="radio" name="theme" value="dark" data-theme-choice><span class="tprev" aria-hidden="true"><span class="tp dark"><i></i><b></b></span></span><span class="tname"><svg class="icon" aria-hidden="true"><use href="#i-sun-moon"></use></svg>Dark</span></label>
 </fieldset>
-<p class="meta">Kept in this browser only.</p>
 </section>
+</div>
+</div>
 </main>
 </div>
 </div>

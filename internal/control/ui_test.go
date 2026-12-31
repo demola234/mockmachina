@@ -96,7 +96,7 @@ func TestUI_Settings(t *testing.T) {
 	})
 	rec := f.raw(t, "GET", "/__mockmachina/ui/settings", "", nil)
 	if rec.Code != 200 || strings.Contains(rec.Body.String(), "s3cret") {
-		t.Fatalf("settings = %d, or it shows the token", rec.Code)
+		t.Fatalf("settings = %d, or it shows the token: %s", rec.Code, rec.Body.String()[:min(400, rec.Body.Len())])
 	}
 	testkit.Golden(t, rec.Body.Bytes(), "ui/settings.html")
 
