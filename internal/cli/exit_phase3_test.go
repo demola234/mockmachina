@@ -184,9 +184,13 @@ func TestStart_BadProxyFlag(t *testing.T) {
 	}
 }
 
+const lineWait = 20 * time.Second
+
 func nextLine(t *testing.T, lines <-chan string) string {
 	t.Helper()
-	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	// Generous, so a busy Windows runner under -race still makes it: a
+	// passing run never waits this long, only a broken one does.
+	ctx, cancel := context.WithTimeout(t.Context(), lineWait)
 	defer cancel()
 	for {
 		select {
@@ -195,7 +199,7 @@ func nextLine(t *testing.T, lines <-chan string) string {
 				return line
 			}
 		case <-ctx.Done():
-			t.Fatal("no log line within 5s")
+			t.Fatalf("no log line within %s", lineWait)
 			return ""
 		}
 	}
