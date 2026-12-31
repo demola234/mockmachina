@@ -708,6 +708,20 @@ h1, h2, h3 { text-wrap: balance; }
 .locked .logo { width: 44px; height: 40px; }
 .locked .logo img { width: 40px; }
 
+/* Disclosures get a chevron in place of the browser's triangle, and rows
+   answer the pointer. */
+details:not(.new-menu) > summary { display: flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+details:not(.new-menu) > summary::-webkit-details-marker { display: none; }
+details:not(.new-menu) > summary::before { content: ""; flex: none; width: 5px; height: 5px; margin: 0 2px 0 1px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); opacity: .7; }
+details:not(.new-menu)[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+details:not(.new-menu) > summary:hover { color: var(--text); }
+.danger-zone > summary:hover { color: var(--red); }
+.traffic .row:hover, .items tbody tr:hover { background: var(--surface-2); }
+.palette-results a[aria-selected="true"] { box-shadow: inset 2px 0 0 var(--accent); }
+pre[data-copy] .copy { opacity: .7; }
+pre[data-copy]:hover .copy, pre[data-copy] .copy:focus-visible, pre[data-copy] .copy.done { opacity: 1; }
+.avatar { box-shadow: 0 0 0 2px var(--surface); }
+
 /* Motion. Everything that moves lives in this block, so people who ask for
    less motion get none; motion_test.go checks nothing escapes it (PL-2). */
 @media (prefers-reduced-motion: no-preference) {
@@ -756,6 +770,36 @@ h1, h2, h3 { text-wrap: balance; }
   .rec-dot { animation: mm-blink 1s ease-in-out infinite; }
   .copy.done { animation: mm-check 450ms var(--spring); color: var(--green); }
 
+  /* Everywhere else. */
+  html { scroll-behavior: smooth; }
+  :focus-visible { animation: mm-focus 180ms var(--ease); }
+  details:not(.new-menu) > summary::before { transition: transform 200ms var(--ease); }
+  details[open] > summary ~ * { animation: mm-pop 200ms var(--ease); }
+  .new-menu summary .icon { transition: transform 240ms var(--spring); }
+  .new-menu[open] summary .icon { transform: rotate(45deg); }
+  .icon-button, .link-button, .pill, .avatar, .connection, .palette-results a, .items tbody tr, .traffic .row, pre[data-copy] .copy, select {
+    transition: transform 140ms var(--ease), background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease), opacity 140ms var(--ease);
+  }
+  .icon-button:active { transform: scale(.92); }
+  .avatar:hover { transform: translateY(-1px) scale(1.06); }
+  .chips .chip:hover, .scenario-grid .button:hover { transform: translateY(-1px); }
+  .chips .chip:active { transform: scale(.97); }
+  a.card .label .icon { transition: transform 220ms var(--spring), color 140ms var(--ease); }
+  a.card:hover .label .icon { transform: scale(1.15); color: var(--accent); }
+  #traffic-pause[aria-pressed="true"] .icon { animation: mm-bump 300ms var(--spring); }
+  .error[role="alert"] { animation: mm-shake 360ms var(--ease); }
+  .notice, .empty, .import-report, .edit-check > * { animation: mm-fade 220ms var(--ease); }
+  .sblock:target { animation: mm-ring 1.4s var(--ease); }
+  dialog.drawer[open] { animation: mm-slide 260ms var(--ease); }
+  .htmx-request.button, .htmx-request .button[type="submit"], form.htmx-request button[type="submit"] { opacity: .65; cursor: progress; transition: opacity 140ms 150ms; }
+  html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+    transition: background-color 280ms var(--ease), border-color 280ms var(--ease), color 280ms var(--ease), fill 280ms var(--ease), box-shadow 280ms var(--ease) !important;
+  }
+
+  @keyframes mm-focus { from { outline-offset: 5px; outline-color: transparent; } }
+  @keyframes mm-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
+  @keyframes mm-ring { 0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); } }
+  @keyframes mm-slide { from { transform: translateX(-100%); } }
   @keyframes mm-rise { from { opacity: 0; transform: translateY(8px); } }
   @keyframes mm-fade { from { opacity: 0; } }
   @keyframes mm-dialog { from { opacity: 0; transform: translateY(8px) scale(.98); } }

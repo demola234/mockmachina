@@ -13,6 +13,34 @@
   var goKeys = { o: "", r: "routes", t: "traffic", d: "data", s: "scenarios", c: "coverage" };
 
   function byId(id) { return document.getElementById(id); }
+  function moves() { return matchMedia("(prefers-reduced-motion: no-preference)").matches; }
+
+  // Colors cross-fade when the theme changes, instead of snapping. The fade
+  // itself is in the stylesheet's reduced-motion block.
+  var fadeTimer = 0;
+  function fadeTheme() {
+    root.classList.add("theme-fade");
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(function () { root.classList.remove("theme-fade"); }, 320);
+  }
+
+  // The overview's numbers count up once, when the page first loads.
+  function countUp() {
+    if (!moves()) return;
+    document.querySelectorAll(".cards .card strong").forEach(function (el) {
+      var m = /^(\d+)(%?)$/.exec(el.textContent.trim());
+      if (!m || m[1] === "0") return;
+      var end = Number(m[1]), start = performance.now(), span = 520;
+      var step = function (now) {
+        var t = Math.min((now - start) / span, 1), eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(end * eased) + m[2];
+        if (t < 1) requestAnimationFrame(step);
+      };
+      el.textContent = "0" + m[2];
+      requestAnimationFrame(step);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", countUp); else countUp();
   function base() { return document.body.dataset.base || "/__mockmachina/ui/"; }
   function typing(el) { return el && el.closest && el.closest("input, textarea, select, [contenteditable]"); }
 
@@ -166,6 +194,7 @@
   document.addEventListener("change", function (event) {
     var input = event.target;
     if (!input.matches || !input.matches("[data-theme-choice]")) return;
+    fadeTheme();
     try {
       if (input.value === "system") {
         delete root.dataset.theme;
@@ -237,6 +266,7 @@
       byId("nav-drawer").close();
     }
     if (target.closest(".theme")) {
+      fadeTheme();
       var dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       root.dataset.theme = dark ? "light" : "dark";
       try { localStorage.setItem(themeKey, root.dataset.theme); } catch (e) {}
