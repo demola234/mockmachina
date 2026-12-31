@@ -668,13 +668,34 @@ h1 { font-size: 23px; letter-spacing: -0.022em; line-height: 1.2; }
 .row > .method, .pins a > .method, .route-list a > .method, .recording > .method, .coverage-route > .method { min-width: 44px; flex: none; }
 .code, .method, .tag, .from, .count, kbd { line-height: 1.6; vertical-align: middle; }
 .srow .v { max-width: 420px; }
-.srow .v code { word-break: break-all; text-align: right; }
+.srow .v code { overflow-wrap: anywhere; word-break: normal; text-align: right; }
 .heading, .split { margin-bottom: 20px; }
 .split { row-gap: 12px; }
 .heading .lede, .split .lede { margin: 4px 0 0; }
 .meta, .note, .lede, .sblock-lead, .d { overflow-wrap: break-word; }
 .pane-sub .meta { flex: 1 1 320px; min-width: 0; }
 .chip { white-space: nowrap; }
+
+/* Second alignment pass: prose without orphans, the tab row carrying its
+   actions, wrapped code, and Traffic's toolbar under its heading. */
+p, .d, .meta, .note, .lede, .sblock-lead, .empty, dd { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+.tab-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 22px 0 14px; }
+.tab-row .pane-tabs { margin: 0; }
+.tab-row .pane-actions { margin: 0; }
+.response-main pre, .preview-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.response-main pre { max-height: 420px; overflow: auto; }
+.split:has(#traffic-pause) { flex-direction: column; align-items: stretch; }
+.split:has(#traffic-pause) > div:first-child { flex: none; }
+.split:has(#traffic-pause) > .controls { justify-content: flex-start; }
+.split:has(#traffic-pause) > .controls > .tabs { margin-left: auto; }
+.srow { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.srow .v { max-width: none; flex-wrap: wrap; row-gap: 4px; }
+.srow .v code { min-width: 0; }
+.from-note { flex-basis: 100%; color: var(--text-3); font-size: 12px; text-align: right; }
+@media (max-width: 900px) { .from-note { text-align: left; } }
+.facts dt, .facts dd { line-height: 1.6; }
+.coverage-summary { gap: 12px 20px; }
 
 /* Motion. Everything that moves lives in this block, so people who ask for
    less motion get none; motion_test.go checks nothing escapes it (PL-2). */

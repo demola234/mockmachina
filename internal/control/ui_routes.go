@@ -234,9 +234,19 @@ func detail(r *model.Route, name string) stateDetail {
 		d.Body = string(body[:maxBodyShown])
 		d.BodyNote = fmt.Sprintf("first %d of %d bytes", maxBodyShown, len(body))
 	default:
-		d.Body = string(body)
+		d.Body = prettyJSON(body)
 	}
 	return d
+}
+
+// prettyJSON indents a JSON body for reading; anything else is returned as
+// it is.
+func prettyJSON(body []byte) string {
+	var b bytes.Buffer
+	if json.Valid(body) && json.Indent(&b, body, "", "  ") == nil {
+		return b.String()
+	}
+	return string(body)
 }
 
 func describeRule(r model.Rule) string {

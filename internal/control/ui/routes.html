@@ -70,7 +70,9 @@
 <form hx-post="{{$.Base}}routes/{{.Route}}/serve/default" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter"><button type="submit" class="link-button">Make {{.Override}} the default</button></form>
 {{- end}}
 {{- end}}
+{{- if or .Override .Backend (not .HasBackend) (eq .Mode "auto")}}
 <p class="meta">{{.Note}}{{if .Override}} Set here until you switch back or reset; the file says {{.File}}.{{end}}</p>
+{{- end}}
 </div>
 {{- end}}
 <h3 class="section split-heading">States{{if not $.Hosted}}<button type="button" class="link-button" hx-get="{{$.Base}}new/state?route={{.ID}}" hx-target="#editor-body" hx-swap="innerHTML">{{icon "plus"}}New state</button>{{end}}</h3>
@@ -93,11 +95,16 @@
 {{- else if and .Mode (ne .Mode "active")}}
 <p class="note">This route picks its state by <strong>{{.Mode}}</strong>. Pin a state to override it.</p>
 {{- end}}
+<div class="tab-row">
 <nav class="tabs pane-tabs" aria-label="Details of {{.Shown.Name}}">
 {{- range .Tabs}}
 <a href="{{.Href}}" hx-get="{{.Href}}" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true"{{if .Current}} aria-current="page" class="current"{{end}}>{{.Label}}{{with .Count}} <span class="count">{{.}}</span>{{end}}</a>
 {{- end}}
 </nav>
+{{- if and (ne .Tab "rules") (ne .Tab "webhooks") (not $.Hosted)}}
+<div class="pane-actions"><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/edit" hx-target="#editor-body" hx-swap="innerHTML">{{icon "pencil"}}Edit {{.Shown.Name}}</button><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/delete" hx-target="#editor-body" hx-swap="innerHTML" aria-label="Delete {{.Shown.Name}}">{{icon "trash-2"}}</button></div>
+{{- end}}
+</div>
 {{- if eq .Tab "rules"}}
 {{- with .Rules}}
 <ol class="rules">
@@ -120,9 +127,6 @@
 <p class="empty">{{.Shown.Name}} sends no webhooks.</p>
 {{- end}}
 {{- else}}
-{{- if not $.Hosted}}
-<div class="pane-actions"><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/edit" hx-target="#editor-body" hx-swap="innerHTML">{{icon "pencil"}}Edit {{.Shown.Name}}</button><button type="button" class="button" hx-get="{{$.Base}}routes/{{.ID}}/states/{{.Shown.Name}}/delete" hx-target="#editor-body" hx-swap="innerHTML" aria-label="Delete {{.Shown.Name}}">{{icon "trash-2"}}</button></div>
-{{- end}}
 {{- with .Shown}}
 <div class="response-grid{{if .Templated}} with-preview{{end}}">
 <div class="response-main">

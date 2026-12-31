@@ -119,11 +119,13 @@
 <nav class="chips" aria-label="States of users.list">
 <a href="/__mockmachina/ui/routes/users.list?state=full" hx-get="/__mockmachina/ui/routes/users.list?state=full" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true" class="chip current" aria-current="true"><span class="live-dot" title="Serving now"><span class="visually-hidden">serving now: </span></span>full <span class="code c2">200</span></a>
 </nav>
+<div class="tab-row">
 <nav class="tabs pane-tabs" aria-label="Details of full">
 <a href="/__mockmachina/ui/routes/users.list?state=full" hx-get="/__mockmachina/ui/routes/users.list?state=full" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true">Response</a>
 <a href="/__mockmachina/ui/routes/users.list?state=full&amp;tab=rules" hx-get="/__mockmachina/ui/routes/users.list?state=full&amp;tab=rules" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true">Rules</a>
 <a href="/__mockmachina/ui/routes/users.list?state=full&amp;tab=webhooks" hx-get="/__mockmachina/ui/routes/users.list?state=full&amp;tab=webhooks" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true" aria-current="page" class="current">Webhooks <span class="count">1</span></a>
 </nav>
+</div>
 <ul class="webhooks">
 <li><span class="method m-POST">POST</span><code class="path">https://hooks.example/users</code><span class="meta">after 2s · 3 retries</span></li>
 </ul>

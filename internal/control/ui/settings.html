@@ -21,7 +21,7 @@
 {{- range .Rows}}
 <div class="srow">
 <div><div class="t">{{.Name}}</div>{{with .Desc}}<div class="d">{{.}}</div>{{end}}</div>
-<div class="v"><code>{{.Value}}</code>{{with .From}}<span class="from{{if eq . "default"}} is-default{{end}}">{{.}}</span>{{end}}</div>
+<div class="v"><code>{{.Value}}</code>{{with .From}}{{if gt (len .) 28}}<span class="from-note">{{.}}</span>{{else}}<span class="from{{if eq . "default"}} is-default{{end}}">{{.}}</span>{{end}}{{end}}</div>
 </div>
 {{- end}}
 </section>

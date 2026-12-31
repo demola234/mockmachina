@@ -131,12 +131,14 @@
 <form hx-post="/__mockmachina/ui/routes/users.list/unpin" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter"><button type="submit" class="button"><svg class="icon" aria-hidden="true"><use href="#i-pin-off"></use></svg>Remove pin</button></form>
 <form hx-post="/__mockmachina/ui/routes/users.list/default" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter"><input type="hidden" name="state" value="empty"><button type="submit" class="button"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>Make empty the default</button></form>
 </div>
+<div class="tab-row">
 <nav class="tabs pane-tabs" aria-label="Details of empty">
 <a href="/__mockmachina/ui/routes/users.list?state=empty" hx-get="/__mockmachina/ui/routes/users.list?state=empty" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true" aria-current="page" class="current">Response</a>
 <a href="/__mockmachina/ui/routes/users.list?state=empty&amp;tab=rules" hx-get="/__mockmachina/ui/routes/users.list?state=empty&amp;tab=rules" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true">Rules</a>
 <a href="/__mockmachina/ui/routes/users.list?state=empty&amp;tab=webhooks" hx-get="/__mockmachina/ui/routes/users.list?state=empty&amp;tab=webhooks" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true">Webhooks</a>
 </nav>
 <div class="pane-actions"><button type="button" class="button" hx-get="/__mockmachina/ui/routes/users.list/states/empty/edit" hx-target="#editor-body" hx-swap="innerHTML"><svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>Edit empty</button><button type="button" class="button" hx-get="/__mockmachina/ui/routes/users.list/states/empty/delete" hx-target="#editor-body" hx-swap="innerHTML" aria-label="Delete empty"><svg class="icon" aria-hidden="true"><use href="#i-trash-2"></use></svg></button></div>
+</div>
 <div class="response-grid">
 <div class="response-main">
 <dl class="facts">

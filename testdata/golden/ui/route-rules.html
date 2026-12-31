@@ -128,11 +128,13 @@
 </nav>
 <form class="pin-this" hx-post="/__mockmachina/ui/routes/users.get/pin" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter"><input type="hidden" name="state" value="missing"><button type="submit" class="button primary"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg>Pin missing</button><span class="meta">The mock answers with missing until you remove the pin or reset.</span></form>
 <p class="note">This route picks its state by <strong>rules</strong>. Pin a state to override it.</p>
+<div class="tab-row">
 <nav class="tabs pane-tabs" aria-label="Details of missing">
 <a href="/__mockmachina/ui/routes/users.get?state=missing" hx-get="/__mockmachina/ui/routes/users.get?state=missing" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true">Response</a>
 <a href="/__mockmachina/ui/routes/users.get?state=missing&amp;tab=rules" hx-get="/__mockmachina/ui/routes/users.get?state=missing&amp;tab=rules" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true" aria-current="page" class="current">Rules <span class="count">1</span></a>
 <a href="/__mockmachina/ui/routes/users.get?state=missing&amp;tab=webhooks" hx-get="/__mockmachina/ui/routes/users.get?state=missing&amp;tab=webhooks" hx-target="#routes" hx-select="#routes" hx-swap="outerHTML" hx-include="#route-filter" hx-push-url="true">Webhooks</a>
 </nav>
+</div>
 <ol class="rules">
 <li><code>when path.id eq u_404 → missing</code></li>
 </ol>
