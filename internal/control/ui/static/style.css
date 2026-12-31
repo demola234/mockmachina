@@ -761,8 +761,6 @@ pre[data-copy]:hover .copy, pre[data-copy] .copy:focus-visible, pre[data-copy] .
   .tcard:hover { transform: translateY(-1px); }
   .tcard:has(input:checked) .tprev { animation: mm-bump 350ms var(--ease); }
   .seg button[aria-pressed="true"], .chip.current .code { animation: mm-bump 300ms var(--ease); }
-  .theme .icon { transition: transform 360ms var(--spring); }
-  .theme:active .icon { transform: rotate(-40deg) scale(.9); }
   input, select, textarea, .input { transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease), outline-color 140ms var(--ease); }
 
   /* Live things breathe. */
@@ -800,6 +798,45 @@ pre[data-copy]:hover .copy, pre[data-copy] .copy:focus-visible, pre[data-copy] .
   @keyframes mm-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
   @keyframes mm-ring { 0%, 30% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); } }
   @keyframes mm-slide { from { transform: translateX(-100%); } }
+  /* Icons answer a press, each in its own way; app.js adds .icon-tap. */
+  .icon.icon-tap { animation: mm-i-pop 380ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-rotate-ccw"]) { animation: mm-i-spin-back 560ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-settings"]) { animation: mm-i-turn 600ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-sun-moon"]) { animation: mm-i-sun 560ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-plus"]) { animation: mm-i-quarter 420ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-x"]) { animation: mm-i-close 360ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-trash-2"]) { animation: mm-i-wiggle 460ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-pencil"]) { animation: mm-i-scribble 460ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-pin"]) { animation: mm-i-drop 480ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-pin-off"]) { animation: mm-i-lift 420ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-check"]) { animation: mm-check 450ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-search"]) { animation: mm-i-look 460ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-arrow-up-right"]) { animation: mm-i-dart 420ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-layers"]) { animation: mm-i-stack 440ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-book-open"]) { animation: mm-i-flip 460ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-keyboard"]), .icon.icon-tap:has(use[href="#i-house"]) { animation: mm-i-press 300ms var(--ease); }
+  .icon.icon-tap:has(use[href="#i-target"]), .icon.icon-tap:has(use[href="#i-circle-dot"]) { animation: mm-i-aim 480ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-activity"]), .icon.icon-tap:has(use[href="#i-menu"]), .icon.icon-tap:has(use[href="#i-list"]) { animation: mm-i-squash 380ms var(--spring); }
+  .icon.icon-tap:has(use[href="#i-database"]), .icon.icon-tap:has(use[href="#i-copy"]) { animation: mm-i-hop 400ms var(--spring); }
+  @keyframes mm-i-pop { 0% { transform: scale(1); } 35% { transform: scale(.78); } 70% { transform: scale(1.16); } 100% { transform: scale(1); } }
+  @keyframes mm-i-spin-back { to { transform: rotate(-360deg); } }
+  @keyframes mm-i-turn { to { transform: rotate(120deg); } }
+  @keyframes mm-i-sun { 50% { transform: rotate(-90deg) scale(.8); } 100% { transform: rotate(-180deg); } }
+  @keyframes mm-i-quarter { 40% { transform: rotate(90deg) scale(1.15); } 100% { transform: rotate(90deg); } }
+  @keyframes mm-i-close { 40% { transform: rotate(90deg) scale(.75); } }
+  @keyframes mm-i-wiggle { 20% { transform: rotate(-14deg); } 40% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(4deg); } }
+  @keyframes mm-i-scribble { 25% { transform: translate(-2px, 2px) rotate(-8deg); } 50% { transform: translate(2px, -1px) rotate(6deg); } 75% { transform: translate(-1px, 1px) rotate(-3deg); } }
+  @keyframes mm-i-drop { 0% { transform: translateY(-5px) scale(1.05); } 60% { transform: translateY(1px); } }
+  @keyframes mm-i-lift { 50% { transform: translateY(-4px) rotate(10deg); opacity: .6; } }
+  @keyframes mm-i-look { 40% { transform: scale(1.2) rotate(-14deg); } 70% { transform: scale(1.05) rotate(6deg); } }
+  @keyframes mm-i-dart { 45% { transform: translate(4px, -4px); opacity: 0; } 46% { transform: translate(-4px, 4px); opacity: 0; } }
+  @keyframes mm-i-stack { 40% { transform: translateY(-3px) scale(1.1, .9); } 70% { transform: translateY(1px); } }
+  @keyframes mm-i-flip { 50% { transform: scaleX(.2); } }
+  @keyframes mm-i-press { 40% { transform: translateY(2px) scale(.92); } }
+  @keyframes mm-i-aim { 40% { transform: scale(.7); } 70% { transform: scale(1.2); } }
+  @keyframes mm-i-squash { 35% { transform: scale(1.25, .7); } 70% { transform: scale(.9, 1.1); } }
+  @keyframes mm-i-hop { 40% { transform: translateY(-4px); } 70% { transform: translateY(1px); } }
+
   @keyframes mm-rise { from { opacity: 0; transform: translateY(8px); } }
   @keyframes mm-fade { from { opacity: 0; } }
   @keyframes mm-dialog { from { opacity: 0; transform: translateY(8px) scale(.98); } }

@@ -41,6 +41,25 @@
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", countUp); else countUp();
+
+  // A pressed control's icon plays a short animation of its own (see the
+  // stylesheet). It starts on press, not release, because most buttons swap
+  // the page a moment after the click and would cut it short. The New menu's
+  // plus is left out: it already turns while the menu is open.
+  function tapIcon(target) {
+    if (!moves() || !target.closest) return;
+    var host = target.closest("button, a, summary, label, [role=button]");
+    if (!host || host.matches(".new-menu > summary")) return;
+    host.querySelectorAll(".icon").forEach(function (icon) {
+      icon.classList.remove("icon-tap");
+      void icon.getBoundingClientRect();
+      icon.classList.add("icon-tap");
+      clearTimeout(icon.tapTimer);
+      icon.tapTimer = setTimeout(function () { icon.classList.remove("icon-tap"); }, 700);
+    });
+  }
+  document.addEventListener("pointerdown", function (event) { if (event.button === 0) tapIcon(event.target); });
+  document.addEventListener("keydown", function (event) { if ((event.key === "Enter" || event.key === " ") && !typing(event.target)) tapIcon(event.target); });
   function base() { return document.body.dataset.base || "/__mockmachina/ui/"; }
   function typing(el) { return el && el.closest && el.closest("input, textarea, select, [contenteditable]"); }
 
