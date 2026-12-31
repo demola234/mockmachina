@@ -55,7 +55,7 @@ func (o lintOptions) run(cmd *cobra.Command) error {
 	if err != nil {
 		return fmt.Errorf("can't read project folder %s: %w", dir, err)
 	}
-	all := slices.Concat(probs, config.Warnings(proj)).Sorted()
+	all := slices.Concat(probs, config.Warnings(proj), config.SchemaWarnings(dir)).Sorted()
 	if o.only != "" {
 		if all, err = onlyFile(dir, o.only, all); err != nil {
 			return err

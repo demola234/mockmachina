@@ -4,6 +4,14 @@ All notable changes to MockMachina are recorded here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-31
+
+MockMachina has moved out of `demola234/tiny-tools` completely, schemas included.
+
+### Added
+
+- `mockmachina lint` warns about a `$schema` line that still points at `demola234/tiny-tools`, where the schemas no longer are, and gives the URL to use instead. Editors pointed at the old copy can't validate or complete your files until it's changed.
+
 ## [0.5.1] - 2026-12-31
 
 The first release from this repository, with the dashboard redesigned.
