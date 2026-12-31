@@ -4,6 +4,10 @@ All notable changes to MockMachina are recorded here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-31
+
+The first release from this repository, with the dashboard redesigned.
+
 ### Changed
 
 - MockMachina has its own repository, `demola234/mockmachina` (ADR 008). The module path is `github.com/demola234/mockmachina`, releases are tagged `vX.Y.Z`, and the install script, `mockmachina update`, the Homebrew formula and the Scoop manifest all look there. Releases up to 0.5.0 stay in `demola234/tiny-tools`, tagged `mock_machina/vX.Y.Z`; this is the first release from here.
