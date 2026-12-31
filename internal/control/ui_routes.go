@@ -47,6 +47,7 @@ type routeRow struct {
 
 type rowGroup struct {
 	Name string
+	Tone string
 	Rows []routeRow
 }
 
@@ -171,6 +172,7 @@ func (a *API) routesPage(req *http.Request, current string) routesPage {
 			rp.Tabs = append(rp.Tabs, protocolTab{Key: t.key, Label: t.label, Current: f.Protocol == t.key})
 		}
 	}
+	tones := toneOf(p.Routes)
 	for _, r := range p.Routes {
 		if !f.matches(r) {
 			continue
@@ -184,7 +186,7 @@ func (a *API) routesPage(req *http.Request, current string) routesPage {
 			rp.List[n-1].Rows = append(rp.List[n-1].Rows, row)
 			continue
 		}
-		rp.List = append(rp.List, rowGroup{Name: r.Group, Rows: []routeRow{row}})
+		rp.List = append(rp.List, rowGroup{Name: r.Group, Tone: tones[r.Group], Rows: []routeRow{row}})
 	}
 	return rp
 }

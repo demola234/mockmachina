@@ -175,6 +175,23 @@ type navItem struct {
 type groupItem struct {
 	Name  string
 	Count int
+	Tone  string
+}
+
+// groupTones are the colors route groups take, in the order groups first
+// appear in the project, so neighbors differ and a group keeps its color
+// when a filter hides others.
+var groupTones = []string{"blue", "violet", "orange", "green", "rose", "teal", "amber", "red"}
+
+// toneOf gives each group of routes its color.
+func toneOf(routes []*model.Route) map[string]string {
+	tones := map[string]string{}
+	for _, r := range routes {
+		if _, ok := tones[r.Group]; !ok {
+			tones[r.Group] = groupTones[len(tones)%len(groupTones)]
+		}
+	}
+	return tones
 }
 
 type page struct {
@@ -211,12 +228,13 @@ func (a *API) page(req *http.Request, title string) page {
 		}
 		pg.Nav = append(pg.Nav, navItem{Heading: heading, Icon: v.icon, Label: v.label, Href: uiPrefix + v.path, Count: counts[i], Current: v.label == title})
 	}
+	tones := toneOf(p.Routes)
 	for _, r := range p.Routes {
 		if n := len(pg.Groups); n > 0 && pg.Groups[n-1].Name == r.Group {
 			pg.Groups[n-1].Count++
 			continue
 		}
-		pg.Groups = append(pg.Groups, groupItem{Name: r.Group, Count: 1})
+		pg.Groups = append(pg.Groups, groupItem{Name: r.Group, Count: 1, Tone: tones[r.Group]})
 	}
 	return pg
 }

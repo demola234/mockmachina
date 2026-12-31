@@ -45,7 +45,7 @@
 <h2 class="section">Route groups</h2>
 <ul>
 {{- range .}}
-<li><a class="sitem" href="{{$.Base}}routes?group={{.Name}}"><span class="group-dot" aria-hidden="true"></span><span class="lbl">{{.Name}}</span><span class="count">{{.Count}}</span></a></li>
+<li><a class="sitem" href="{{$.Base}}routes?group={{.Name}}"><span class="group-dot g-{{.Tone}}" aria-hidden="true"></span><span class="lbl">{{.Name}}</span><span class="count">{{.Count}}</span></a></li>
 {{- end}}
 </ul>
 {{- end}}

@@ -100,7 +100,7 @@
 
   function copy(button) {
     var code = button.parentElement.querySelector("code");
-    var done = function () { button.textContent = "Copied"; setTimeout(function () { button.textContent = "Copy"; }, 1500); };
+    var done = function () { button.textContent = "Copied"; button.classList.add("done"); setTimeout(function () { button.textContent = "Copy"; button.classList.remove("done"); }, 1500); };
     var select = function () {
       var range = document.createRange();
       range.selectNodeContents(code);
